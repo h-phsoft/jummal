@@ -111,6 +111,20 @@ test('quran analysis (from PhsQuran) works on the data', () => {
   assert.equal(sym.leftArray[0].id, 114);
   const w = core.symmetricWords(ayat, 'الله', 'الرحمن', false);
   assert.ok(w.Counts[0] > 2000);
+
+  // الكلمة نفسها (دون لواصق) أقل من كل كلمة تحتويها (مع اللواصق: بالله، والله، لله...)
+  const exact = core.symmetricWords(ayat, 'الله', 'الرحمن', false, true);
+  assert.ok(exact.Counts[0] > 0 && exact.Counts[0] < w.Counts[0]);
+  assert.ok(exact.Data.every(r => r.Words.some(x => x.text.length > 0)));
+  // البسملة: الكلمة الثانية «الله» والثالثة «الرحمن» مظللتان في موضعهما بالنص المشكول
+  const basmala = w.Data[0];
+  assert.equal(basmala.SNum, 1);
+  assert.deepEqual(basmala.Words.map(x => x.m), [0, 1, 2, 0]);
+  assert.equal(core.normalizeArabicSearch(basmala.Words[1].text), 'الله');
+  assert.notEqual(basmala.Words[1].text, 'الله');
+  // «الرحمن» مع اللواصق تطابق «الرحمن» فقط، ودونها لا تطابق «للرحمن»
+  assert.equal(core.wordMatches('للرحمن', 'الرحمن', true), false);
+  assert.equal(core.wordMatches('بالله', 'الله', false), true);
 });
 
 test('data integrity: counts, stored word values, 28-letter text', () => {
@@ -404,4 +418,123 @@ test('math lab: algebra, powers, calculus, statistics and Quran data', async () 
   assert.equal(v(24), 21 + 3 + 687);
   assert.equal(v(25), -2);
   assert.equal(r[26].type, 'error');
+});
+
+test('word roots data: every word, known roots, source tool output', () => {
+  const roots = readData(core.DATA_FILES.roots);
+  const byId = new Map(roots.map(r => [r.id, r]));
+  assert.equal(roots.length, words.length);
+  assert.ok(words.every(w => byId.has(w.id)));
+  const rootOf = (text28) => words.filter(w => w.text28 === text28).map(w => byId.get(w.id).root);
+  // الرسم العثماني مربوط بجذر الكلمة الإملائية في المعجم
+  assert.deepEqual([...new Set(rootOf('السموت'))], ['سمو']);
+  assert.deepEqual([...new Set(rootOf('سموت'))], ['سمو']);
+  assert.deepEqual([...new Set(rootOf('الصلوه'))], ['صلو']);
+  assert.deepEqual([...new Set(rootOf('الكتب'))], ['كتب']);
+  assert.deepEqual([...new Set(rootOf('الله'))], ['ءله']);
+  assert.deepEqual([...new Set(rootOf('وحد'))], ['وحد']);
+  // الحروف المقطعة وواو العطف بلا جذر، وكل ما عداها له جذر
+  const noRoot = roots.filter(r => !r.root).length;
+  assert.ok(noRoot <= 13, `words without root: ${noRoot}`);
+  assert.deepEqual(rootOf('كهيعص'), ['']);
+  // الجذر الأرجح أول الجذور المحتملة
+  assert.ok(roots.every(r => !r.root || r.roots[0] === r.root));
+});
+
+test('word matching by root: سماء and السماوات together', () => {
+  const index = core.buildRootIndex(words, readData(core.DATA_FILES.roots));
+  // الجذر مكتوباً مباشرة بأي صورة، أو كلمة منه
+  assert.deepEqual(core.resolveRoots(index, 'سمو').roots, ['سمو']);
+  assert.deepEqual(core.resolveRoots(index, 'س م و').roots, ['سمو']);
+  assert.deepEqual(core.resolveRoots(index, 'أمن').roots, ['ءمن']);
+  assert.equal(core.resolveRoots(index, 'سماء').via, 'word');
+  assert.deepEqual(core.resolveRoots(index, 'سماء').roots, ['سمو']);
+  assert.deepEqual(core.resolveRoots(index, 'السماوات').roots, ['سمو']);
+  assert.deepEqual(core.resolveRoots(index, 'كلمةليست').roots, []);
+
+  const byRoot = core.symmetricWords(ayat, 'سماء', 'ارض', false, 'root', index);
+  assert.deepEqual(byRoot.Roots[0], ['سمو']);
+  const marked = byRoot.Data.flatMap(r => r.Words.filter(w => w.m & 1).map(w => core.normalizeArabicSearch(w.text)));
+  // السماء والسماوات (السموت) معاً، ودون الأسماء (جذرها سمو أيضاً في المعجم؟ لا: سمي)
+  assert.ok(marked.includes('السما'));
+  assert.ok(marked.includes('السموت'));
+  assert.ok(!marked.includes('الاسما'));
+  // بالجذر أكثر من «سماء» مع اللواصق التي لا تجد السماوات
+  const byText = core.symmetricWords(ayat, 'سماء', 'ارض', false, 'contains');
+  // السماء 120 + السماوات 190 تقريباً، ومع اللواصق لا تُوجد السماوات
+  assert.ok(byRoot.Counts[0] > 300 && byRoot.Counts[0] > byText.Counts[0] * 2, JSON.stringify([byRoot.Counts, byText.Counts]));
+  // الأرض بكل صورها في النص المشكول (الْأَرْضِ، الْارْضِ، الارضِ) مطابقة بالجذر
+  assert.ok(byRoot.Counts[1] > 400, JSON.stringify(byRoot.Counts));
+  // القديم: true = الكلمة نفسها
+  assert.deepEqual(core.symmetricWords(ayat, 'الله', 'الرحمن', false, true).Counts,
+    core.symmetricWords(ayat, 'الله', 'الرحمن', false, 'whole').Counts);
+});
+
+test('word matching: each word with its own text and match mode', () => {
+  const rootIndex = core.buildRootIndex(words, readData(core.DATA_FILES.roots));
+  const alignRows = readData(core.DATA_FILES.align);
+  const alignIndex = core.buildAlignIndex(alignRows);
+  const opts = {rootIndex: rootIndex, alignIndex: alignIndex};
+  const split = (s) => s.trim().split(/\s+/);
+
+  // خريطة المقابلة: لكل كلمة إملائية كلمة عثمانية في حدود الآية
+  assert.equal(alignRows.length, ayat.length);
+  for (const v of ayat) {
+    const a = alignIndex.get(v.ayatId);
+    const n = split(v.ayat28Text).length;
+    assert.equal(a.r.length, split(v.ayatRead).length);
+    assert.equal(a.s.length, split(v.ayatSearch).length);
+    assert.ok(a.r.every(i => i >= 0 && i < n) && a.s.every(i => i >= 0 && i < n), `${v.swarId}:${v.ayatNum}`);
+  }
+
+  // الأولى بالجذر، والثانية الكلمة نفسها في الإملائي دون تشكيل
+  const r = core.matchTwoWords(ayat, [
+    {query: 'سمو', match: 'root'},
+    {query: 'السماوات', text: 'ro', match: 'whole'}
+  ], opts);
+  assert.deepEqual(r.Roots, [['سمو'], null]);
+  assert.ok(r.Counts[0] > 300);
+  // «السماوات» بالإملاء موجودة، وبالعثماني (السموت) لا
+  assert.ok(r.Counts[1] > 150, JSON.stringify(r.Counts));
+  assert.equal(core.matchTwoWords(ayat, [{query: 'السماوات', text: 'o', match: 'whole'}, {query: ''}], opts).Counts[0], 0);
+  // تظليل الكلمة الإملائية في موضعها من الآية العثمانية: كل كلمة مظللة للثانية هي السموت
+  const marked2 = r.Data.flatMap(d => d.Words.filter(w => w.m & 2).map(w => core.normalizeArabicSearch(w.text)));
+  assert.ok(marked2.length > 0 && marked2.every(w => w === 'السموت'), [...new Set(marked2)].join(' '));
+
+  // «يا أيها» في الإملائي = كلمة «يَايُّهَا» في العثماني
+  const ya = core.matchTwoWords(ayat, [{query: 'أيها', text: 'ro', match: 'whole'}, {query: ''}], opts);
+  const yaMarks = ya.Data.flatMap(d => d.Words.filter(w => w.m & 1).map(w => core.normalizeArabicSearch(w.text)));
+  assert.ok(yaMarks.includes('يايها'), [...new Set(yaMarks)].slice(0, 5).join(' '));
+
+  // الحروف الـ 28: ما يكتبه المستخدم يُحوَّل بقواعدها (السماء ← السما)
+  assert.equal(core.queryForText('السَّمَاءِ', 't28'), 'السما');
+  const t28 = core.matchTwoWords(ayat, [{query: 'السماء', text: 't28', match: 'whole'}, {query: ''}], opts);
+  assert.ok(t28.Counts[0] > 100, JSON.stringify(t28.Counts));
+
+  // بالتشكيل: يُطابق ما كُتب بتشكيله
+  const n = core.matchTwoWords(ayat, [{query: 'الرَّحْمَنِ', text: 'n', match: 'whole'}, {query: ''}], opts);
+  assert.ok(n.Counts[0] > 0);
+  // symmetricWords القديمة تساوي الجديدة بالنص العثماني
+  assert.deepEqual(core.symmetricWords(ayat, 'الله', 'الرحمن', false, 'contains').Counts,
+    core.matchTwoWords(ayat, [{query: 'الله', text: 'o'}, {query: 'الرحمن', text: 'o'}], opts).Counts);
+});
+
+test('surah and verse pickers: filter by number, name or verse text', () => {
+  const ids = (list) => list.map(s => s.swarId);
+  // بالرقم: المطابقة التامة أولاً، ثم ما يبدأ بالرقم، والأرقام العربية الهندية مقبولة
+  assert.deepEqual(ids(core.filterSurahs(swar, '11')), [11, 110, 111, 112, 113, 114]);
+  assert.deepEqual(ids(core.filterSurahs(swar, '١١٤')), [114]);
+  // بالاسم دون همزة أو تشكيل
+  assert.deepEqual(ids(core.filterSurahs(swar, 'عمران')), [3]);
+  assert.deepEqual(ids(core.filterSurahs(swar, 'ال عمران')), [3]);
+  assert.ok(ids(core.filterSurahs(swar, 'الفاتحه')).includes(1));
+  assert.equal(core.filterSurahs(swar, '').length, 114);
+
+  const baqara = ayat.filter(a => a.swarId === 2);
+  assert.equal(core.filterAyat(baqara, '255')[0].ayatNum, 255);
+  // آية الكرسي بجزء من نصها، مع التشكيل أو دونه
+  assert.ok(core.filterAyat(baqara, 'لا تأخذه سنة').some(a => a.ayatNum === 255));
+  assert.ok(core.filterAyat(baqara, 'لَا تَأْخُذُهُ سِنَةٌ').some(a => a.ayatNum === 255));
+  assert.equal(core.filterAyat(baqara, 'كلمة غير موجودة في السورة').length, 0);
+  assert.equal(core.normalizeArabicSearch('إِنَّ ٱلْحَمْدَ'), 'ان الحمد');
 });

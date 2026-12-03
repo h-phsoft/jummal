@@ -17,5 +17,7 @@ export const DATA_FILES = {
   swar: 'swar-data.js',
   ayat: 'ayat-data.js',
   words: 'qwords-data.js',
-  letters: 'letters-data.js'
+  letters: 'letters-data.js',
+  roots: 'qroots-data.js',
+  align: 'qalign-data.js'
 };

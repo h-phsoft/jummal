@@ -12,3 +12,6 @@ export * from './quran-analysis.js';
 export * from './quran-stats.js';
 export * from './data-file.js';
 export * from './quran-range.js';
+export * from './quran-search.js';
+export * from './quran-roots.js';
+export * from './quran-word-match.js';

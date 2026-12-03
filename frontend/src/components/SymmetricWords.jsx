@@ -1,127 +1,202 @@
+// =====================================================
+// تطابق كلمتين: الآيات التي فيها إحدى الكلمتين أو كلتاهما
+// لكل كلمة نصها (العثماني بالتشكيل أو دونه، الإملائي بالتشكيل أو دونه، العثماني بالحروف الـ 28)
+// وطريقة مطابقتها (مع اللواصق، الكلمة نفسها، بالجذر)، فقد تكون الأولى جذراً والثانية كلمة كاملة
+// وتُظلَّل الكلمات المطابقة في نص الآية: الأولى بلون والثانية بلون، وما يطابقهما معاً بلون ثالث
+// =====================================================
 import React, { useState } from 'react';
-import { apiGet } from '../services/api.js';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
+import { apiGet } from '../services/api.js';
+
+const MARK_CLASS = ['', 'word-hl word-hl-1', 'word-hl word-hl-2', 'word-hl word-hl-3'];
+const TEXTS = ['o', 'n', 'ro', 'rn', 't28'];
+const MATCHES = ['contains', 'whole', 'root'];
+const EMPTY_WORD = { query: '', text: 'o', match: 'contains' };
+// المجاميع تظهر أعلى الجدول أيضاً إن زادت النتائج على هذا العدد من الأسطر
+const TOTALS_ON_TOP_AFTER = 10;
+
+function TotalsRow({ counts, className }) {
+  const { t } = useTranslation();
+  return (
+    <tr className={className}>
+      <td>{t('Total')}</td>
+      <td>{counts[0]}</td>
+      <td>{counts[1]}</td>
+      <td>{counts[2]}</td>
+      <td></td>
+      <td></td>
+    </tr>
+  );
+}
+
+function HighlightedAyah({ words }) {
+  return (
+    <span className="word-hl-text">
+      {words.map((w, i) => (
+        <React.Fragment key={i}>
+          {i > 0 && ' '}
+          {w.m ? <mark className={MARK_CLASS[w.m]}>{w.text}</mark> : w.text}
+        </React.Fragment>
+      ))}
+    </span>
+  );
+}
+
+// إعدادات كلمة واحدة: النص الذي يُبحث فيه وطريقة المطابقة
+// onChange هو setState نفسه، وكل تغيير يبني على آخر حالة (فلا يلغي تغييرٌ سريعٌ ما قبله)
+function WordOptions({ index, value, onChange, onEnter }) {
+  const { t } = useTranslation();
+  const byRoot = value.match === 'root';
+  const label = t(index === 1 ? 'Word 1' : 'Word 2');
+  return (
+    <fieldset className={`sw-word sw-word-${index}`}>
+      <legend><mark className={`word-hl word-hl-${index}`}>{label}</mark></legend>
+      <input
+        type="text"
+        className="tool-input"
+        value={value.query}
+        onChange={e => { const query = e.target.value; onChange(v => ({ ...v, query })); }}
+        onKeyDown={e => { if (e.key === 'Enter') { onEnter(); } }}
+        placeholder={byRoot ? t('sw_root_placeholder') : label}
+        aria-label={label}
+      />
+      <div className="view-switch sw-match" role="radiogroup" aria-label={t('sw_mode')}>
+        {MATCHES.map(m => (
+          <button
+            key={m}
+            type="button"
+            role="radio"
+            aria-checked={value.match === m}
+            className={`view-switch-btn ${value.match === m ? 'is-active' : ''}`}
+            onClick={() => onChange(v => ({ ...v, match: m }))}
+          >
+            {t(`sw_match_${m}`)}
+          </button>
+        ))}
+      </div>
+      <label className="sw-text">
+        <span>{t('sw_text')}</span>
+        <select
+          className="tool-select"
+          value={byRoot ? 't28' : value.text}
+          disabled={byRoot}
+          onChange={e => { const text = e.target.value; onChange(v => ({ ...v, text })); }}
+        >
+          {TEXTS.map(x => <option key={x} value={x}>{t(`sw_text_${x}`)}</option>)}
+        </select>
+      </label>
+      <p className="tool-hint">{t(`sw_match_${value.match}_hint`)}{byRoot ? ` ${t('sw_text_root_note')}` : ''}</p>
+    </fieldset>
+  );
+}
 
 export default function SymmetricWords() {
   const { t } = useTranslation();
-  const [word1, setWord1] = useState('');
-  const [word2, setWord2] = useState('');
-  const [withTashkil, setWithTashkil] = useState(false);
+  const [word1, setWord1] = useState(EMPTY_WORD);
+  const [word2, setWord2] = useState(EMPTY_WORD);
   const [result, setResult] = useState(null);
+  const [searched, setSearched] = useState(null);
   const [analyzing, setAnalyzing] = useState(false);
 
+  const canSearch = word1.query.trim() && word2.query.trim() && !analyzing;
+
   const handleAnalyze = async () => {
-    if (!word1 || !word2) return;
-    
+    if (!canSearch) {
+      return;
+    }
+    const specs = [word1, word2].map(w => ({ ...w, query: w.query.trim() }));
+    const params = specs.map((w, i) => {
+      const k = i + 1;
+      return `word${k}=${encodeURIComponent(w.query)}&t${k}=${w.text}&m${k}=${w.match}`;
+    }).join('&');
     setAnalyzing(true);
     try {
-      const data = await apiGet(`/api/analysis/symmetric-words?word1=${encodeURIComponent(word1)}&word2=${encodeURIComponent(word2)}&tashkil=${withTashkil}`);
-      setResult(data);
+      setResult(await apiGet(`/api/analysis/symmetric-words?${params}`));
+      setSearched(specs);
     } catch (err) {
       console.error(err);
     }
     setAnalyzing(false);
   };
 
+  // في وضع الجذر: الجذر الذي فُهم من الكلمة، أو تنبيه إن لم يُعرف
+  const rootLine = (word, roots) => (roots.length
+    ? t('sw_root_of', { roots: roots.join('، ') })
+    : t('sw_root_not_found', { word: word }));
+  const usedRoots = result && result.Roots && result.Roots.some(Boolean);
+
   return (
-    <div className="glass-card">
-      <h2 style={{ fontSize: '1.75rem', marginBottom: '1.5rem', color: 'var(--text-primary)' }}>{t('menu_symmetric_words', 'Symmetric 2 Words')}</h2>
-      
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
-        <input 
-          type="text"
-          value={word1} 
-          onChange={e => setWord1(e.target.value)}
-          placeholder={t('Word 1', 'Word 1')}
-          style={{ 
-            padding: '0.75rem', 
-            borderRadius: '8px', 
-            border: '1px solid var(--border-medium)',
-            background: 'var(--bg-secondary)',
-            color: 'var(--text-primary)',
-            outline: 'none',
-            flex: '1 1 160px',
-            minWidth: 0
-          }}
-        />
-        
-        <input 
-          type="text"
-          value={word2} 
-          onChange={e => setWord2(e.target.value)}
-          placeholder={t('Word 2', 'Word 2')}
-          style={{ 
-            padding: '0.75rem', 
-            borderRadius: '8px', 
-            border: '1px solid var(--border-medium)',
-            background: 'var(--bg-secondary)',
-            color: 'var(--text-primary)',
-            outline: 'none',
-            flex: '1 1 160px',
-            minWidth: 0
-          }}
-        />
-        
-        <button 
-          onClick={handleAnalyze} 
-          disabled={!word1 || !word2 || analyzing}
-          className="btn btn-primary"
-        >
-          {analyzing ? <Loader2 className="animate-spin" size={20} /> : t('Search', 'Search')}
-        </button>
+    <div className="tool-page">
+      <div className="tool-card">
+        <h2 className="tool-title">{t('menu_symmetric_words')}</h2>
+        <div className="sw-words">
+          <WordOptions index={1} value={word1} onChange={setWord1} onEnter={handleAnalyze} />
+          <WordOptions index={2} value={word2} onChange={setWord2} onEnter={handleAnalyze} />
+        </div>
+        <div className="tool-row" style={{ justifyContent: 'center', marginTop: '1rem' }}>
+          <button type="button" onClick={handleAnalyze} disabled={!canSearch} className="btn btn-primary" style={{ minWidth: 160 }}>
+            {analyzing ? <Loader2 className="animate-spin" size={20} /> : t('Search')}
+          </button>
+        </div>
       </div>
 
-      <div style={{ marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-        <input 
-          type="checkbox" 
-          id="tashkil-check" 
-          checked={withTashkil} 
-          onChange={e => setWithTashkil(e.target.checked)} 
-        />
-        <label htmlFor="tashkil-check" style={{ color: 'var(--text-secondary)', cursor: 'pointer' }}>
-          {t('Search With Tashkil', 'Search With Tashkil')}
-        </label>
-      </div>
+      {result && searched && (
+        <div className="tool-card">
+          <div className="word-hl-legend">
+            <span><mark className="word-hl word-hl-1">{searched[0].query}</mark> {t(`sw_match_${searched[0].match}`)}{searched[0].match !== 'root' ? ` · ${t(`sw_text_${searched[0].text}`)}` : ''}</span>
+            <span><mark className="word-hl word-hl-2">{searched[1].query}</mark> {t(`sw_match_${searched[1].match}`)}{searched[1].match !== 'root' ? ` · ${t(`sw_text_${searched[1].text}`)}` : ''}</span>
+            <span><mark className="word-hl word-hl-3">{t('sw_both_in_word')}</mark></span>
+          </div>
 
-      {result && (
-        <div style={{ overflowX: 'auto', background: 'var(--bg-secondary)', padding: '1rem', borderRadius: '12px', border: '1px solid var(--border-medium)' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'center' }}>
-            <thead>
-              <tr style={{ background: 'var(--accent-primary)', color: 'white' }}>
-                <th style={{ padding: '0.75rem', borderRadius: '8px 0 0 0' }}>#</th>
-                <th style={{ padding: '0.75rem' }}>{word1}</th>
-                <th style={{ padding: '0.75rem' }}>{word2}</th>
-                <th style={{ padding: '0.75rem' }}>{word1} & {word2}</th>
-                <th style={{ padding: '0.75rem' }}>{t('Surah', 'Surah')}</th>
-                <th style={{ padding: '0.75rem', borderRadius: '0 8px 0 0', textAlign: 'right' }}>{t('Ayah', 'Ayah')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.Data.map((row, idx) => (
-                <tr key={idx} style={{ borderBottom: '1px solid var(--border-light)' }}>
-                  <td style={{ padding: '0.75rem' }}>{row.order}</td>
-                  <td style={{ padding: '0.75rem', background: row.Count1 ? 'rgba(59, 130, 246, 0.2)' : 'transparent', fontWeight: row.Count1 ? 'bold' : 'normal' }}>{row.Count1}</td>
-                  <td style={{ padding: '0.75rem', background: row.Count2 ? 'rgba(234, 179, 8, 0.2)' : 'transparent', fontWeight: row.Count2 ? 'bold' : 'normal' }}>{row.Count2}</td>
-                  <td style={{ padding: '0.75rem', background: row.Count3 ? 'rgba(34, 197, 94, 0.2)' : 'transparent', fontWeight: row.Count3 ? 'bold' : 'normal' }}>{row.Count3}</td>
-                  <td style={{ padding: '0.75rem' }}>{row.SNum} - {row.SName}</td>
-                  <td style={{ padding: '0.75rem', textAlign: 'right', fontSize: '1.1rem', fontFamily: 'Arial, sans-serif' }}>
-                    <span style={{ color: 'var(--accent-primary)', fontWeight: 'bold', marginRight: '10px' }}>{row.ANum}</span> - {row.AText}
-                  </td>
-                </tr>
+          {usedRoots && (
+            <div className="sw-roots">
+              {result.Roots.map((roots, i) => roots && (
+                <p key={i} className={roots.length ? '' : 'sw-roots-missing'}>
+                  <mark className={`word-hl word-hl-${i + 1}`}>{searched[i].query}</mark> {rootLine(searched[i].query, roots)}
+                </p>
               ))}
-              
-              {/* Summary Row */}
-              <tr style={{ background: 'var(--accent-secondary)', color: 'white', fontWeight: 'bold' }}>
-                <td style={{ padding: '1rem', borderRadius: '0 0 0 8px' }}>{t('Total', 'Total')}</td>
-                <td style={{ padding: '1rem' }}>{result.Counts[0]}</td>
-                <td style={{ padding: '1rem' }}>{result.Counts[1]}</td>
-                <td style={{ padding: '1rem' }}>{result.Counts[2]}</td>
-                <td style={{ padding: '1rem' }}></td>
-                <td style={{ padding: '1rem', borderRadius: '0 0 8px 0' }}></td>
-              </tr>
-            </tbody>
-          </table>
+              <p className="tool-hint">{t('sw_roots_source')}</p>
+            </div>
+          )}
+
+          {result.Data.length === 0 ? (
+            <p className="tool-hint" style={{ textAlign: 'center' }}>{t('no_results')}</p>
+          ) : (
+            <div className="table-wrap">
+              <table className="data-table sw-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th className="sw-col-1">{searched[0].query}</th>
+                    <th className="sw-col-2">{searched[1].query}</th>
+                    <th className="sw-col-3">{t('sw_both_in_ayah')}</th>
+                    <th>{t('Surah')}</th>
+                    <th>{t('Ayah')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {result.Data.length > TOTALS_ON_TOP_AFTER && <TotalsRow counts={result.Counts} className="sw-total-top" />}
+                  {result.Data.map(row => (
+                    <tr key={row.order}>
+                      <td>{row.order}</td>
+                      <td className={row.Count1 ? 'sw-col-1' : ''}>{row.Count1}</td>
+                      <td className={row.Count2 ? 'sw-col-2' : ''}>{row.Count2}</td>
+                      <td className={row.Count3 ? 'sw-col-3' : ''}>{row.Count3}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{row.SNum} - {row.SName}</td>
+                      <td className="text-cell sw-ayah">
+                        <span className="sw-ayah-num">{row.ANum}</span>
+                        <HighlightedAyah words={row.Words} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <TotalsRow counts={result.Counts} />
+                </tfoot>
+              </table>
+            </div>
+          )}
         </div>
       )}
     </div>

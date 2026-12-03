@@ -8,13 +8,14 @@ import {useApiData} from '../hooks/useApiData.js';
 import {apiGet} from '../services/api.js';
 import LoadingState from './stats/LoadingState.jsx';
 import {InfoGrid, LettersUsage} from './stats/StudyDetails.jsx';
+import {AyahPicker, SurahPicker} from './pickers/QuranPickers.jsx';
 
 export default function StudyVerse() {
   const {t} = useTranslation();
   const swar = useApiData('/api/swar');
   const [surahId, setSurahId] = useState('');
   const [ayahs, setAyahs] = useState([]);
-  const [ayahId, setAyahId] = useState('');
+  const [ayahNum, setAyahNum] = useState(0);
   const [result, setResult] = useState(null);
 
   if (swar.loading || swar.error) {
@@ -23,14 +24,14 @@ export default function StudyVerse() {
 
   const chooseSurah = async (value) => {
     setSurahId(value);
-    setAyahId('');
+    setAyahNum(0);
     setResult(null);
     setAyahs(value ? await apiGet(`/api/ayat?surah=${value}`) : []);
   };
 
-  const chooseAyah = async (value) => {
-    setAyahId(value);
-    setResult(value ? await apiGet(`/api/analysis/characters/ayah/${value}`) : null);
+  const chooseAyah = async (ayah) => {
+    setAyahNum(ayah.ayatNum);
+    setResult(await apiGet(`/api/analysis/characters/ayah/${ayah.ayatId}`));
   };
 
   return (
@@ -39,20 +40,8 @@ export default function StudyVerse() {
         <h2 className="tool-title">{t('menu_study_verse')}</h2>
         <p className="tool-subtitle" style={{marginBottom: '1rem'}}>{t('study_verse_desc')}</p>
         <div className="tool-row">
-          <select className="tool-select" style={{flex: 1, minWidth: 200}} value={surahId} onChange={(e) => chooseSurah(e.target.value)}>
-            <option value="">{t('Please Select Chapter')}</option>
-            {swar.data.map(s => <option key={s.swarId} value={s.swarId}>{s.swarId} - {s.swarName}</option>)}
-          </select>
-          <select
-            className="tool-select"
-            style={{minWidth: 160}}
-            value={ayahId}
-            disabled={ayahs.length === 0}
-            onChange={(e) => chooseAyah(e.target.value)}
-          >
-            <option value="">{t('Please Select Verse')}</option>
-            {ayahs.map(a => <option key={a.ayatId} value={a.ayatId}>{a.ayatNum}</option>)}
-          </select>
+          <SurahPicker swar={swar.data} value={surahId} onChange={chooseSurah} style={{flex: 1, minWidth: 200}} />
+          <AyahPicker ayahs={ayahs} value={ayahNum} onChange={chooseAyah} style={{flex: 2, minWidth: 240}} />
         </div>
       </div>
 

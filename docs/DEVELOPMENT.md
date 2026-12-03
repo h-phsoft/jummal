@@ -82,6 +82,8 @@ tools/                ← package-cpanel.mjs (حزمة النشر)
 | `data/qwords-data.js` | `qWordsData` | 13,152 كلمة مختلفة بقيمها |
 | `data/swar-data.js` | `qSwarData` | 114 سورة: عدد الآيات، ترتيب التنزيل، مكية/مدنية |
 | `data/letters-data.js` | `qLettersData` | جدول الحروف الـ 28 بالترتيب الأبجدي: الاسم، شمسي/قمري (`chSolar`)، نوراني (`chNurani`)، الطبيعة (`chNature`) |
+| `data/qalign-data.js` | `qAlignData` | لكل آية (`id` = ayatId): الحقل `r` لكلمات `ayatRead` والحقل `s` لكلمات `ayatSearch`، ولكل كلمة رقم الكلمة المقابلة في `ayat28Text`. **مولَّد** بأداة `tools/align/build-align.mjs` (§4.7) |
+| `data/qroots-data.js` | `qRootsData` | جذر كل كلمة من `qWordsData` (بالمفتاح `id`): `root` الأرجح و`roots` كل المحتمل. **مولَّد** بأداة `tools/roots/build-roots.mjs`، فلا يُعدَّل يدوياً (§4.6) |
 
 **صيغة الملف:** `const qAyatData = [ ... ];` بنهايات أسطر CRLF. يقرأ الملفَّ `parseDataFile` في `packages/core/src/data-file.js`، فيأخذ ما بين أول `[` وآخر `]`.
 
@@ -132,6 +134,49 @@ tools/                ← package-cpanel.mjs (حزمة النشر)
 **ملفات حُذفت عمداً (موجودة في تاريخ git):** صفحات PhsQuran القديمة (`legacy/`)، والخادم الأول (`backend/`)، وأداة توليد الأيقونات (`tools/generate-icons.mjs`). آخر commit يحتويها: `141efdb`. استرجع أي ملف منها بـ `git show 141efdb:<المسار>`.
 
 ---
+
+### 4.6 جذور الكلمات
+
+**المصدر:** «معجم كلمات القرآن الكريم حسب الجذور» من موقع المشكاة الإسلامية (al-mishkat.com). جمعه صاحب المشروع قبل نحو عشرين عاماً، ونظّفه وحمّله في Oracle في الجدول `PHQ_TROOT` (19,417 صيغة كلمة بالتشكيل و1,789 جذراً). الموقع خيري ولا يضع شروطاً، ويُذكر مصدراً حيث تظهر الجذور في الواجهة.
+
+**ملفات الأداة (`tools/roots/`):**
+- `mishkat-roots.json`: المعجم كما استُخرج من نسخة Oracle `PhNum20221122_1619.DMP` (مطابقة لنسخة 2020). لا يُعدَّل.
+- `extract-oracle-dmp.py`: قارئ صفوف ملفات Oracle exp (DMP)، استُخدم للاستخراج. أعداد الصفوف مطابقة لسجل التصدير.
+- `build-roots.mjs`: يولّد `data/qroots-data.js`. التشغيل: `node tools/roots/build-roots.mjs`.
+- `build-roots-excel.py`: يولّد `report/quran-words-roots.xlsx` للمراجعة (الكلمات وجذورها، متعددة الجذور، الواو الأصلية، الجذور بمعادلات). التشغيل: `python tools/roots/build-roots-excel.py` بعد `build-roots.mjs`.
+- `report/`: ملخص الربط (`summary.json`)، والكلمات ذات أكثر من جذر (`ambiguous.txt`)، وما ارتبط باستعادة الواو (`waw-fixed.txt`)، وما لم يرتبط (`unresolved.txt`).
+
+**طريقة الربط:** المعجم بالإملاء الحديث ونصنا بالرسم العثماني. فتُحاذى كلمات `ayat28Text` في كل آية مع كلمات `ayatRead` (إملائي مشكول) للآية نفسها، مع قبول أن تقابل كلمةٌ كلمتين (يايها = يا أيها). ثم يُبحث عن الصيغة الإملائية في المعجم بتشكيلها، ثم دونه، ثم بصورة واحدة لكل الهمزات (يَسْأَمُ = يَسْئَمُ). الاحتياط: هيكل الكلمة دون الألف (السموت = السماوات)، ثم دون صور الهمزة (يسءلون = يسئلون)، ثم استعادة الواو الأصلية. فالمعجم حذفها أحياناً («احِدٌ» = واحد)، ونصنا فصلها أحياناً («و جَدْنَا» = وجدنا). الحروف المقطعة وواو العطف المنفصلة بلا جذر.
+
+**الربط بـ `text28`:** للكلمة الواحدة في `ayatNText` أكثر من صورة (الْأَرْضِ، الْارْضِ، الارضِ)، فالنص المشكول لا يطابق جدول الكلمات إلا في 77% من المواضع. أما `ayat28Text` فكل مواضعه في جدول الكلمات بـ `text28`، وعدد كلماته يساوي عدد كلمات النص المشكول في كل آية. فتُجمع جذور الكلمة من كل مواضعها بـ `text28`، ويُختار الأكثر وروداً. وعند التعادل يُختار الجذر الذي حروفه كلها في الكلمة (الليل: ليل لا ءن). ويُحذف الجذر الثانوي إن قلّ عن 10% من الأول.
+
+**النتيجة:** كل الكلمات المختلفة لها جذر عدا الحروف المقطعة الاثني عشر وواو العطف، أي 13,139 من 13,152 كلمة. وكل المواضع الـ 77,404 (دون واو العطف والمقطعة) لها جذر. وبقيت 132 كلمة لها أكثر من جذر محتمل، لأن الكلمة دون تشكيل تحتمل أكثر من كلمة (مِن/مَن/منن) أو لأن المعجم يضعها تحت أكثر من جذر (إِلَّا، لَكُمْ). يراجعها صاحب المشروع في `report/ambiguous.txt`.
+
+**حدّ معروف:** نص الحروف الـ 28 يحذف الهمزة المفردة، فقد تتفق كلمتان مختلفتا الجذر في `text28`، ويأخذ الجذرَ الأكثرُ وروداً منهما. وفي المعجم أخطاء قليلة نُقلت كما هي (مثل «سَمِّ» في «سَمِّ الْخِيَاطِ» تحت «سمو»).
+
+**في الواجهة:** `buildRootIndex(words, roots)` و`resolveRoots(index, نص)` و`rootOfWord(index, text28)` في `packages/core/src/quran-roots.js`. `resolveRoots` تقبل الجذر بأي صورة (سمو، س م و، أمن لـ ءمن)، أو كلمة منه بالإملاء أو بالرسم (سماء، السماوات). و`symmetricWords(..., 'root', index)` في «تطابق الكلمات» تطابق كل كلمة جذرها من جذور ما كُتب، وتعيد `Roots`. والمصدر مذكور في الصفحة.
+
+**ملاحظة على البيانات:** الربط كشف كلمات بواو أصلية فُصلت في `ayat28Text` كأنها واو عطف (مثل «و جَدْنَا»، «و ضَعَتْهَا»)، وقائمتها في `report/waw-fixed.txt`. لم يُعدَّل النص التزاماً بقاعدة عدم تعديل البيانات؛ يقرر صاحب المشروع.
+
+### 4.7 مقابلة النص الإملائي بالعثماني
+
+نصوص العثماني الثلاثة (`ayatNText` و`ayatOText` و`ayat28Text`) متقابلة كلمة بكلمة في كل آية. أما الإملائي (`ayatRead` و`ayatSearch`) فلا: يفصل «يا» النداء (يايها = يا أيها)، ويلصق الواو أحياناً (و اياك = واياك)، ويختلف الرسم (السموت = السماوات).
+
+- `tools/shared/verse-align.mjs`: مقابلة كلمات آية بين نصين ببرمجة ديناميكية على هيكل الكلمة (دون تشكيل ولا ألف ولا همزات). تستعملها أداتا الجذور والمقابلة، ولا تُستعمل في الواجهة.
+- `tools/align/build-align.mjs`: يولّد `data/qalign-data.js`، ويكتب الإحصاء في `tools/align/report.json`. النتيجة: كل الكلمات الإملائية مقابَلة (78,196 في `ayatRead` و77,796 في `ayatSearch`)، و44 مقابلة تقريبية في كل نص، وكلها سليمة (را = رأى، و يادم = ويا آدم).
+- **التحذير:** `parseDataFile` يبدأ من أول قوس `[` في الملف، فلا تُكتب أقواس مربعة في تعليقات رؤوس ملفات البيانات.
+
+**تطابق الكلمات (`packages/core/src/quran-word-match.js`):** `matchTwoWords(ayat, [spec1, spec2], {rootIndex, alignIndex})`. لكل كلمة `{query, text, match}`:
+- `text`: `n` عثماني بالتشكيل، `o` عثماني دونه، `rn` إملائي بالتشكيل، `ro` إملائي دونه، `t28` العثماني بالحروف الـ 28.
+- `match`: `contains`، `whole`، `root`.
+
+ما يكتبه المستخدم يُحوَّل إلى صورة النص المختار (`queryForText`):
+- المشكول: علامات كل حرف بترتيب واحد (`canonicalMarks`)، فالشدة قبل الفتحة أو بعدها سواء.
+- المجرد: دون تشكيل.
+- الإملائي المجرد: دون همزة على الألف، لأن `ayatSearch` لا يحوي أ/إ/آ أصلاً.
+- الحروف الـ 28: بقواعدها.
+
+الآية تُعرض دائماً بـ `ayatNText`، وتُظلَّل فيها مطابقات الإملائي عبر `qAlignData`. والجذر يُطابَق بـ `ayat28Text`، فلا يحتاج اختيار نص. و`symmetricWords` القديمة صارت غلافاً لـ `matchTwoWords`.
 
 ## 5. طبقة الحساب `packages/core`
 
@@ -243,6 +288,7 @@ tools/                ← package-cpanel.mjs (حزمة النشر)
 - `NumberValue`: رقم بقائمة خيارات (دراسة الرقم، الأوفاق، البحث) تفتح في تبويب جديد، والرقم في الرابط `?n=`.
 - `TextStats`: إحصاءات أحرف النص.
 - `AyatPicker`: اختيار آية بالضغط على F9.
+- `pickers/SurahPicker` و`pickers/AyahPicker` (مبنيان على `pickers/SearchSelect`): كل اختيار لسورة أو آية في الواجهة. السورة برقمها أو اسمها، والآية برقمها أو بجزء من نصها (تُعرض بالتشكيل). التصفية في `@jummal/core` (`filterSurahs`، `filterAyat`، `normalizeArabicSearch`). أي اختيار جديد لسورة أو آية يستخدمهما، لا `<select>`.
 - `WefqView` و`WordSearchTable`.
 - `stats/StudyDetails` و`stats/LineByChapter`.
 - `stats/LetterClass` و`stats/letterClass.js`: تمييز الحروف (§6.1.2).
@@ -261,7 +307,7 @@ tools/                ← package-cpanel.mjs (حزمة النشر)
 - **المسارات:** يكرر مسارات `frontend/src/services/api.js` نفسها، فتطابق نتائجه المتصفح.
 - **نقطة بداية:** `git show 141efdb:backend/index.js` (Express 5، المنفذ 3000). كانت مساراته تحت `/api`:
 
-`/ping`, `/swar`, `/swar/:id`, `/swar/:id/ayat`, `/ayat?surah=`, `/ayat/search?q=`, `/ayat/:id`, `/qwords`, `/qwords/:id`, `/analysis/characters/surah/:id`, `/analysis/characters/ayah/:id`, `/analysis/symmetric-chapters/:id`, `/analysis/symmetric-words?word1&word2&tashkil`, `/analysis/symmetric-verses/:surah/:start`, `/analysis/letter?char=`, `/letters`, `/stats/chapters`, `/stats/letters`, `/jummal?text=`, `/tables`, `/tables/calculate?text&tables=0,1,2`, `/wefq/:shape/:number`, `/number/:number`, `/words/search?value&types=jummal,abjad`
+`/ping`, `/swar`, `/swar/:id`, `/swar/:id/ayat`, `/ayat?surah=`, `/ayat/search?q=`, `/ayat/:id`, `/qwords`, `/qwords/:id`, `/analysis/characters/surah/:id`, `/analysis/characters/ayah/:id`, `/analysis/symmetric-chapters/:id`, `/analysis/symmetric-words?word1&word2&tashkil&match=contains|whole|root`, `/analysis/symmetric-verses/:surah/:start`, `/analysis/letter?char=`, `/letters`, `/stats/chapters`, `/stats/letters`, `/jummal?text=`, `/tables`, `/tables/calculate?text&tables=0,1,2`, `/wefq/:shape/:number`, `/number/:number`, `/words/search?value&types=jummal,abjad`
 
 **ملاحظة:** هذه المسارات موجودة الآن داخل المتصفح في `services/api.js`، والخادم المستقبلي يعرضها بالشكل نفسه.
 
@@ -279,6 +325,8 @@ tools/                ← package-cpanel.mjs (حزمة النشر)
 - **مجلد البيانات:** `%APPDATA%\Quran Numerical Studies`، وفيه ما يحفظه المستخدم وملف السجل `jummal.log` (التشغيل، وتعطل الصفحة أو معالج الرسوم، وفشل التحميل). اطلبه من المستخدم عند أي مشكلة.
 - **تسريع الرسوم:** إن تعطل معالج الرسوم مرة (يحدث في أجهزة Windows 10 بتعريفات شاشة قديمة، فتختفي النافذة ويبقى البرنامج في مدير المهام)، يُحفظ ملف `disable-gpu` في مجلد البيانات ويعمل البرنامج بعدها دون تسريع الرسوم. ويمكن فرض ذلك بتشغيله مع `--disable-gpu`. لإعادة التسريع احذف ذلك الملف.
 - **الأمان:** `contextIsolation` و`sandbox` مفعّلان، والبروتوكول لا يقرأ إلا من مجلد البرنامج.
+
+**مشكلة معروفة:** يجب أن تكون `node_modules/@jummal/core` و`node_modules/frontend` و`node_modules/desktop` روابط (junction) إلى مجلداتها، كما ينشئها `npm install`. نسخ مجلد المشروع يحوّلها إلى نسخ ثابتة، فيُبنى الموقع وexe بنسخة قديمة من الحساب دون أي خطأ. للتأكد: `fsutil reparsepoint query node_modules\@jummal\core`. للإصلاح: احذف المجلدات الثلاثة وشغّل `npm install`.
 
 **مشكلة معروفة:** إن ظهر «Lock file is already being held» أو تعذّر حذف `desktop/release`، فالسبب غالباً أن المجلد مفتوح في مستكشف الملفات. أغلقه وأعد المحاولة.
 

@@ -3,6 +3,7 @@
 // تطابق كلمتين. كلها دوال نقية تأخذ البيانات معاملاً.
 // =====================================================
 import {letterProfile} from './quran-stats.js';
+import {matchTwoWords} from './quran-word-match.js';
 
 // تكرار الحروف في مجموعة نصوص (ayat28Text حسب قاعدة الدراسة)
 function countCharacters(texts) {
@@ -114,42 +115,30 @@ export function symmetricChapters(swar, surahId) {
 
 // تطابق كلمتين: الآيات التي فيها إحدى الكلمتين أو كلتاهما
 // بدون تشكيل: ayatOText، بالتشكيل: ayatNText
-export function symmetricWords(ayat, word1, word2, withTashkil) {
-  const results = [];
-  const totals = [0, 0, 0];
-  let order = 1;
+// match: 'contains' كل كلمة تحتويها (مع اللواصق، الافتراضي)، 'whole' الكلمة نفسها تماماً،
+//        'root' كل كلمة من جذرها (يحتاج rootIndex من buildRootIndex). وتُقبل true/false للقديم
+// في وضع الجذر: يُعرف جذر ما كتبه المستخدم (جذر أو كلمة)، وتطابق كل كلمة جذرها منها،
+// ويُرجع Roots: [جذور الأولى، جذور الثانية]
+// Words: كلمات الآية بالتشكيل، ولكل كلمة m: 0 لا تطابق، 1 الأولى، 2 الثانية، 3 كلتاهما
+// (للنصين عدد الكلمات نفسه في كل آية، فتُظلَّل الكلمة في موضعها من النص المشكول)
+export function wordMatches(word, query, wholeWord) {
+  if (!query) {
+    return false;
+  }
+  return wholeWord ? word === query : word.includes(query);
+}
 
-  ayat.forEach(ayah => {
-    const text = withTashkil ? ayah.ayatNText : ayah.ayatOText;
-    let count1 = 0;
-    let count2 = 0;
-    text.split(/\s+/).forEach(w => {
-      if (w.includes(word1)) {
-        count1++;
-      }
-      if (w.includes(word2)) {
-        count2++;
-      }
-    });
-    if (count1 > 0 || count2 > 0) {
-      const both = count1 > 0 && count2 > 0 ? 1 : 0;
-      results.push({
-        order: order++,
-        Count1: count1 > 0 ? count1 : '',
-        Count2: count2 > 0 ? count2 : '',
-        Count3: both > 0 ? both : '',
-        SNum: ayah.swarId,
-        SName: ayah.swarName,
-        ANum: ayah.ayatNum,
-        AText: ayah.ayatOText
-      });
-      totals[0] += count1;
-      totals[1] += count2;
-      totals[2] += both;
-    }
-  });
-
-  return {Data: results, Counts: totals};
+export function symmetricWords(ayat, word1, word2, withTashkil, match = 'contains', rootIndex = null) {
+  const mode = match === true ? 'whole' : (match === false || !match ? 'contains' : match);
+  const text = withTashkil ? 'n' : 'o';
+  const result = matchTwoWords(ayat, [
+    {query: word1, text: text, match: mode},
+    {query: word2, text: text, match: mode}
+  ], {rootIndex: rootIndex});
+  if (mode !== 'root') {
+    delete result.Roots;
+  }
+  return result;
 }
 
 // البحث في الآيات (للقائمة F9): بدون تشكيل ayatSearch/ayatOText

@@ -1,0 +1,23 @@
+{
+  "dictionaryForms": 17608,
+  "dictionaryRoots": 1789,
+  "occurrences": 87020,
+  "methods": {
+    "voweled": 71141,
+    "plain": 5560,
+    "hamza": 252,
+    "skeleton": 366,
+    "bare": 27,
+    "waw": 58,
+    "none": 0,
+    "noRead": 0,
+    "particle": 9584,
+    "muqattaat": 32
+  },
+  "occurrencesWithRoot": 77404,
+  "distinctWords": 13152,
+  "distinctWithRoot": 13139,
+  "distinctAmbiguous": 132,
+  "distinctWithoutRoot": 13,
+  "missingWords": 0
+}

@@ -8,6 +8,7 @@ import {useApiData} from '../hooks/useApiData.js';
 import {apiGet} from '../services/api.js';
 import LoadingState from './stats/LoadingState.jsx';
 import NumberValue from '../tools/components/NumberValue.jsx';
+import {AyahPicker, SurahPicker} from './pickers/QuranPickers.jsx';
 
 export default function SymmetricVerses() {
   const {t} = useTranslation();
@@ -15,12 +16,15 @@ export default function SymmetricVerses() {
   const [surahId, setSurahId] = useState('');
   const [startAyah, setStartAyah] = useState('1');
   const [result, setResult] = useState(null);
+  const surahAyat = useApiData(surahId ? `/api/ayat?surah=${surahId}` : null);
 
   if (swar.loading || swar.error) {
     return <LoadingState error={swar.error} />;
   }
 
   const surah = swar.data.find(s => s.swarId === parseInt(surahId, 10));
+  // آيات السورة المختارة فقط (قد تبقى آيات السورة السابقة لحظة حتى تُحمَّل الجديدة)
+  const ayahs = surah && surahAyat.data && surahAyat.data.length && surahAyat.data[0].swarId === surah.swarId ? surahAyat.data : [];
 
   const execute = async () => {
     if (!surah) {
@@ -44,33 +48,27 @@ export default function SymmetricVerses() {
         <h2 className="tool-title">{t('menu_symmetric_verses')}</h2>
         <p className="tool-subtitle" style={{marginBottom: '1rem'}}>{t('symmetric_verses_desc')}</p>
         <div className="tool-row">
-          <select
-            className="tool-select"
-            style={{flex: 1, minWidth: 200}}
+          <SurahPicker
+            swar={swar.data}
             value={surahId}
-            onChange={(e) => {
-              setSurahId(e.target.value);
+            showAyatCount
+            onChange={(id) => {
+              setSurahId(String(id));
               setStartAyah('1');
               setResult(null);
             }}
-          >
-            <option value="">{t('Please Select Chapter', 'اختر السورة')}</option>
-            {swar.data.map(s => <option key={s.swarId} value={s.swarId}>{s.swarId} - {s.swarName} ({s.swarAyat})</option>)}
-          </select>
-          <select
-            className="tool-select"
-            style={{minWidth: 160}}
+            style={{flex: 1, minWidth: 200}}
+          />
+          <AyahPicker
+            ayahs={ayahs}
             value={startAyah}
-            disabled={!surah}
-            onChange={(e) => {
-              setStartAyah(e.target.value);
+            labelPrefix={t('axis_verse')}
+            onChange={(ayah) => {
+              setStartAyah(String(ayah.ayatNum));
               setResult(null);
             }}
-          >
-            {surah && Array.from({length: surah.swarAyat}, (_, i) => (
-              <option key={i + 1} value={i + 1}>{t('axis_ayah', {n: i + 1})}</option>
-            ))}
-          </select>
+            style={{flex: 2, minWidth: 240}}
+          />
           <button type="button" className="btn btn-primary" disabled={!surah} onClick={execute}>{t('execute')}</button>
         </div>
       </div>

@@ -7,6 +7,7 @@ import { BarChart2, Table2 } from 'lucide-react';
 import { useApiData } from '../hooks/useApiData.js';
 import LoadingState from './stats/LoadingState.jsx';
 import SymmetryCircle from './SymmetryCircle.jsx';
+import { SurahPicker } from './pickers/QuranPickers.jsx';
 
 // بطاقة سورة في طرف المحور: اسمها وترتيبها بجانبه كباقي السور، وعدد آياتها
 function AxisSurah({ label, surah, idFirst }) {
@@ -103,16 +104,13 @@ export default function SymmetricChapters() {
       <div className="tool-card">
         <h2 className="tool-title">{t('menu_symmetric_chapters')}</h2>
         <div className="tool-row" style={{ gap: '1rem' }}>
-          <select
-            className="tool-select"
-            value={surahId || ''}
-            onChange={(e) => setSurahId(parseInt(e.target.value, 10) || 0)}
-          >
-            <option value="">{t('Please Select Start Axis')}</option>
-            {swar.data.map(s => (
-              <option key={s.swarId} value={s.swarId}>{s.swarId} - {s.swarName}</option>
-            ))}
-          </select>
+          <SurahPicker
+            swar={swar.data}
+            value={surahId}
+            onChange={setSurahId}
+            placeholder={t('Please Select Start Axis')}
+            style={{ flex: 1, minWidth: 220 }}
+          />
 
           {surahId > 0 && (
             <div className="view-switch" role="radiogroup" aria-label={t('view_type')}>

@@ -8,6 +8,7 @@ import {useApiData} from '../hooks/useApiData.js';
 import {apiGet} from '../services/api.js';
 import LoadingState from './stats/LoadingState.jsx';
 import {InfoGrid, LettersUsage} from './stats/StudyDetails.jsx';
+import {SurahPicker} from './pickers/QuranPickers.jsx';
 
 export default function StudyChapter() {
   const {t} = useTranslation();
@@ -29,10 +30,7 @@ export default function StudyChapter() {
       <div className="tool-card">
         <h2 className="tool-title">{t('menu_study_chapter')}</h2>
         <p className="tool-subtitle" style={{marginBottom: '1rem'}}>{t('study_chapter_desc')}</p>
-        <select className="tool-select" style={{width: '100%'}} value={surahId} onChange={(e) => choose(e.target.value)}>
-          <option value="">{t('Please Select Chapter')}</option>
-          {swar.data.map(s => <option key={s.swarId} value={s.swarId}>{s.swarId} - {s.swarName}</option>)}
-        </select>
+        <SurahPicker swar={swar.data} value={surahId} onChange={choose} style={{width: '100%'}} />
       </div>
 
       {result && (

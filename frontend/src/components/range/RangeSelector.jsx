@@ -6,6 +6,7 @@ import {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {splitWords} from '@jummal/core';
 import {apiGet} from '../../services/api.js';
+import {AyahPicker, SurahPicker} from '../pickers/QuranPickers.jsx';
 
 function PointPicker({label, swar, value, isEnd, onChange}) {
   const {t} = useTranslation();
@@ -38,24 +39,13 @@ function PointPicker({label, swar, value, isEnd, onChange}) {
     <fieldset className="range-point">
       <legend>{label}</legend>
       <div className="tool-row">
-        <select
-          className="tool-select"
-          style={{flex: 2, minWidth: 150}}
-          aria-label={t('col_surah')}
-          value={value.surah}
-          onChange={(e) => chooseSurah(parseInt(e.target.value, 10))}
-        >
-          {swar.map(s => <option key={s.swarId} value={s.swarId}>{s.swarId} - {s.swarName}</option>)}
-        </select>
-        <select
-          className="tool-select"
-          style={{flex: 1, minWidth: 90}}
-          aria-label={t('range_ayah')}
+        <SurahPicker swar={swar} value={value.surah} onChange={chooseSurah} style={{flex: 2, minWidth: 150}} />
+        <AyahPicker
+          ayahs={ayahs.length && ayahs[0].swarId === value.surah ? ayahs : []}
           value={value.ayah}
-          onChange={(e) => onChange({...value, ayah: parseInt(e.target.value, 10), word: isEnd ? 0 : 1, char: 0})}
-        >
-          {ayahs.map(a => <option key={a.ayatId} value={a.ayatNum}>{t('range_ayah')} {a.ayatNum}</option>)}
-        </select>
+          onChange={(a) => onChange({...value, ayah: a.ayatNum, word: isEnd ? 0 : 1, char: 0})}
+          style={{flex: 3, minWidth: 180}}
+        />
       </div>
       <div className="tool-row" style={{marginTop: '0.5rem'}}>
         <select
