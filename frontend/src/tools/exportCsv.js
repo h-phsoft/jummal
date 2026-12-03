@@ -4,7 +4,11 @@
 // =====================================================
 export function exportCsv(filename, headers, rows) {
   const escape = (value) => {
-    const text = value === null || value === undefined ? '' : String(value);
+    let text = value === null || value === undefined ? '' : String(value);
+    // أمان: نص يبدأ بـ = + - @ يعامله Excel معادلة، فيُسبق بعلامة ' (الأرقام لا تتأثر)
+    if (typeof value !== 'number' && /^[=+\-@\t\r]/.test(text) && !/^-?\d+(\.\d+)?$/.test(text)) {
+      text = `'${text}`;
+    }
     return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
   };
   const lines = [headers, ...rows].map(row => row.map(escape).join(','));

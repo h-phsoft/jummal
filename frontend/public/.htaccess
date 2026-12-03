@@ -22,6 +22,12 @@ AddType font/woff .woff
   <FilesMatch "^(index\.html|sw\.js|registerSW\.js|manifest\.webmanifest)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+  # أمان: منع عرض الموقع داخل إطار موقع آخر، ومنع تخمين نوع الملفات،
+  # وعدم إرسال عنوان الصفحة للمواقع الأخرى، ومنع الوصول للكاميرا والموقع والميكروفون
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "no-referrer"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   # ملفات assets تحمل بصمة في اسمها، فتُحفظ طويلاً
   <If "%{REQUEST_URI} =~ m#/assets/#">
     Header set Cache-Control "public, max-age=31536000, immutable"

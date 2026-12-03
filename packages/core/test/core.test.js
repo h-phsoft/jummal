@@ -335,6 +335,15 @@ test('quran range: extraction, stats, word counts and equations', () => {
   assert.ok(core.evaluateExpression('alert(1)', vars).error);
 });
 
+test('math lab: expressions cannot change the library', async () => {
+  const {createMathLab} = await import('../src/math-lab.js');
+  const lab = createMathLab();
+  const r = lab.evaluate(['import({sqrt: 1}, {override: true})', 'createUnit("foo")', 'sqrt(16)']);
+  assert.equal(r[0].type, 'error');
+  assert.equal(r[1].type, 'error');
+  assert.notEqual(r[2].type, 'error');
+});
+
 test('math lab: algebra, powers, calculus, statistics and Quran data', async () => {
   const {createMathLab, quranMathData} = await import('../src/math-lab.js');
   const lab = createMathLab(quranMathData(ayat, swar));

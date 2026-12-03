@@ -374,6 +374,15 @@ export function createMathLab(data) {
   if (data) {
     math.import(data.functions, {override: true});
   }
+  // أمان: المعادلات لا تستطيع تعديل المكتبة نفسها (توصية mathjs للمدخلات غير الموثوقة)
+  const blocked = (name) => () => {
+    throw new Error(`${name} is disabled`);
+  };
+  math.import({
+    import: blocked('import'),
+    createUnit: blocked('createUnit'),
+    reviver: blocked('reviver')
+  }, {override: true});
 
   return {
     math: math,

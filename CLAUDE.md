@@ -5,6 +5,7 @@ Full handover guide (architecture, data, decisions, deploy, known issues): **[do
 ## Non-negotiable
 - **Offline, files only, no database.** Data lives in `data/*.js` (`const qAyatData = [...]` format). Never add a database or a required server.
 - **One source per calculation.** Every calculation lives in `packages/core/src` (`@jummal/core`) and is called from the browser (`frontend`); a future optional API must call the same core. Never duplicate logic in a component or route.
+- **Anything a user saves stays on their own device.** Saving (now or later) uses only the browser's local storage or a file the user downloads. Never send, sync or share user input or saved work with a server or other users, including through the future optional API (user-confirmed: charity project, no user content may reach others).
 - **No PHP, no jQuery.** UI is React (`frontend/src`), composed of components.
 
 ## Layout
