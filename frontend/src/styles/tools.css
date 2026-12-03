@@ -461,6 +461,161 @@
   padding: 1.25rem;
 }
 
+/* طرفا محور السور: السورة المحور والمقابلة ومجموعهما */
+.axis-pair {
+  display: grid;
+  grid-template-columns: 5fr 2fr 5fr;
+  gap: 1rem;
+  align-items: stretch;
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+.axis-pair-surah,
+.axis-pair-total {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 1rem;
+  border-radius: 10px;
+}
+
+.axis-pair-surah {
+  background: var(--accent-primary);
+  color: #fff;
+  box-shadow: var(--shadow-lg);
+}
+
+.axis-pair-total {
+  background: var(--bg-primary);
+  border: 2px solid var(--gold-accent);
+  color: var(--gold-accent);
+}
+
+.axis-pair-label {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.axis-pair-name {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.axis-pair-meta {
+  font-weight: 600;
+}
+
+.axis-pair-sum {
+  font-size: 2rem;
+  font-weight: 900;
+}
+
+@media (max-width: 640px) {
+  .axis-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* اختيار طريقة العرض (جدولي / رسومي) */
+.view-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-secondary);
+}
+
+.view-switch-label {
+  padding: 0 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.view-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.9rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.view-switch-btn.is-active {
+  background: var(--bg-primary);
+  color: var(--accent-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* زر شرح الواجهة ونافذته */
+.page-info-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin: -1rem 0 0.5rem;
+}
+
+.page-info-btn,
+.page-info-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-secondary);
+  color: var(--accent-primary);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.page-info-btn:hover,
+.page-info-close:hover {
+  background: var(--accent-primary);
+  color: #fff;
+}
+
+.page-info-close {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.page-info-modal {
+  width: min(600px, 100%);
+}
+
+.page-info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page-info-head .tool-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.page-info-body {
+  overflow-y: auto;
+  line-height: 1.9;
+  color: var(--text-secondary);
+}
+
+.page-info-body p + p {
+  margin-top: 0.75rem;
+}
+
 .modal .table-wrap {
   flex: 1;
   min-height: 200px;

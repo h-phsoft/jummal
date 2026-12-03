@@ -7,38 +7,9 @@ import {
 } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 
-// حالة فتح المجموعات محفوظة في المتصفح (قد لا يتوفر التخزين، فنتجاهل الخطأ)
-const GROUPS_STORAGE_KEY = 'jummal.sidebar.groups';
-
-function loadOpenGroups() {
-  try {
-    const raw = window.localStorage.getItem(GROUPS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        return parsed;
-      }
-    }
-  } catch (e) {
-    // التخزين غير متاح
-  }
-  return {};
-}
-
-function saveOpenGroups(value) {
-  try {
-    window.localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(value));
-  } catch (e) {
-    // التخزين غير متاح
-  }
-}
-
-// هل المسار الحالي يخص هذا العنصر؟ (لوحة البداية تطابق المسار تماماً)
+// هل المسار الحالي يخص هذا العنصر؟
 function matchesPath(itemPath, pathname) {
   const current = pathname.replace(/\/+$/, '') || '/';
-  if (itemPath === '/workspace') {
-    return current === '/workspace';
-  }
   return current === itemPath || current.startsWith(itemPath + '/');
 }
 
@@ -82,10 +53,9 @@ export default function Sidebar({ isOpen, setIsOpen, overlay, onNavigate }) {
       title: t('statistics'),
       icon: <PieChart size={18} />,
       items: [
-        { name: t('menu_stats_chapters'), icon: <Hash size={18} />, path: '/workspace' },
+        { name: t('menu_stats_chapters'), icon: <Hash size={18} />, path: '/workspace/surahs' },
         { name: t('menu_stats_chars_per_chapter'), icon: <BarChart2 size={18} />, path: '/workspace/chars-per-chapter' },
         { name: t('menu_stats_chars'), icon: <Hash size={18} />, path: '/workspace/stats-chars' },
-        { name: t('menu_stats_charts'), icon: <BarChart2 size={18} />, path: '/workspace/charts' },
         { name: t('menu_stats_quran_chars'), icon: <Type size={18} />, path: '/workspace/quran-chars' },
         { name: t('menu_stats_chapter_verses'), icon: <LayoutDashboard size={18} />, path: '/workspace/chapter-verses' },
       ]
@@ -95,28 +65,20 @@ export default function Sidebar({ isOpen, setIsOpen, overlay, onNavigate }) {
   const activeGroup = menuItems.find(group => group.items.some(item => matchesPath(item.path, pathname)));
   const activeKey = activeGroup ? activeGroup.key : null;
 
-  // المجموعات مفتوحة افتراضياً، وما يغلقه المستخدم يبقى مغلقاً
-  const [openGroups, setOpenGroups] = useState(loadOpenGroups);
-  const isGroupOpen = (key) => openGroups[key] !== false;
-
-  const updateOpenGroups = (updater) => {
-    setOpenGroups(prev => {
-      const next = updater(prev);
-      saveOpenGroups(next);
-      return next;
-    });
-  };
+  // عند الدخول لمساحة العمل تكون المجموعات الثلاث مطوية، فتظهر عناوينها فقط
+  const [openGroups, setOpenGroups] = useState({});
+  const isGroupOpen = (key) => openGroups[key] === true;
 
   // المجموعة التي فيها الصفحة الحالية تُفتح تلقائياً
   useEffect(() => {
-    if (activeKey && openGroups[activeKey] === false) {
-      updateOpenGroups(prev => ({ ...prev, [activeKey]: true }));
+    if (activeKey && openGroups[activeKey] !== true) {
+      setOpenGroups(prev => ({ ...prev, [activeKey]: true }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeKey]);
 
   const toggleGroup = (key) => {
-    updateOpenGroups(prev => ({ ...prev, [key]: !(prev[key] !== false) }));
+    setOpenGroups(prev => ({ ...prev, [key]: prev[key] !== true }));
   };
 
   return (
@@ -163,7 +125,6 @@ export default function Sidebar({ isOpen, setIsOpen, overlay, onNavigate }) {
                     <li key={item.path}>
                       <NavLink
                         to={item.path}
-                        end={item.path === '/workspace'}
                         title={isOpen ? undefined : item.name}
                         aria-label={isOpen ? undefined : item.name}
                         onClick={onNavigate}

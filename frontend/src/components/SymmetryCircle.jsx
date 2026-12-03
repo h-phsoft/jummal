@@ -1,22 +1,19 @@
 // =====================================================
-// مخطط تناظر السور: السور الـ 114 على دائرة، المحور من سورة البداية إلى مقابلتها
+// العرض الرسومي لمحور السور: السور الـ 114 على دائرة، المحور من السورة المختارة إلى مقابلتها
 // المرور فوق سورة يرسم خط التناظر مع نظيرتها ومجموع آياتهما، والنقر يثبّته
+// السور وموضع السورة المحور يأتيان من صفحة محور السور
 // =====================================================
-import {useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Download} from 'lucide-react';
 import {mirrorIndex} from '@jummal/core';
-import {useApiData} from '../hooks/useApiData.js';
-import LoadingState from './stats/LoadingState.jsx';
 
 const SIZE = 900;
 const CENTER = SIZE / 2;
 
-export default function SymmetryCircle() {
+export default function SymmetryCircle({swar, start}) {
   const {t} = useTranslation();
-  const swar = useApiData('/api/swar');
   const svgRef = useRef(null);
-  const [start, setStart] = useState(0);
   const [radius, setRadius] = useState(380);
   const [axisColor, setAxisColor] = useState('#1976d2');
   const [mirrorColor, setMirrorColor] = useState('#e67e22');
@@ -25,11 +22,12 @@ export default function SymmetryCircle() {
   const [hovered, setHovered] = useState(-1);
   const [fixed, setFixed] = useState(() => new Set());
 
-  if (swar.loading || swar.error) {
-    return <LoadingState error={swar.error} />;
-  }
+  // تغيير السورة المحور يمسح الخطوط المثبتة
+  useEffect(() => {
+    setFixed(new Set());
+  }, [start]);
 
-  const words = swar.data.map(s => ({name: s.swarName, qnt: s.swarAyat}));
+  const words = swar.map(s => ({name: s.swarName, qnt: s.swarAyat}));
   const total = words.length;
   const opposite = (start + Math.floor(total / 2)) % total;
 
@@ -87,21 +85,11 @@ export default function SymmetryCircle() {
   };
 
   return (
-    <div className="tool-page">
+    <>
       <div className="tool-card">
-        <h2 className="tool-title">{t('menu_stats_charts')}: {t('menu_symmetric_chapters')}</h2>
+        <h3 className="tool-section-title">{t('chart_options')}</h3>
         <p className="tool-subtitle" style={{marginBottom: '1rem'}}>{t('circle_desc')}</p>
         <div className="tool-row" style={{gap: '1rem'}}>
-          <select
-            className="tool-select"
-            value={start}
-            onChange={(e) => {
-              setStart(parseInt(e.target.value, 10));
-              setFixed(new Set());
-            }}
-          >
-            {swar.data.map((s, i) => <option key={s.swarId} value={i}>{s.swarId} - {s.swarName}</option>)}
-          </select>
           <label className="tool-row" style={{gap: 6}}>
             {t('circle_radius')}
             <input type="range" min={200} max={400} value={radius} onChange={(e) => setRadius(parseInt(e.target.value, 10))} />
@@ -186,6 +174,6 @@ export default function SymmetryCircle() {
           })}
         </svg>
       </div>
-    </div>
+    </>
   );
 }

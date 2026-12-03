@@ -24,9 +24,6 @@ export default function Home() {
           <Link to="/workspace" className="btn btn-primary" style={{ padding: '1rem 2rem', fontSize: '1.125rem', textDecoration: 'none' }}>
             {t('start_analyzing')}
           </Link>
-          <button className="btn btn-secondary" style={{ padding: '1rem 2rem', fontSize: '1.125rem' }}>
-            {t('view_models')}
-          </button>
         </div>
       </section>
 

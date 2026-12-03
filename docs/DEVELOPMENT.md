@@ -216,14 +216,15 @@ tools/                ← package-cpanel.mjs (حزمة النشر)
 
 | المسار | المكون | المجموعة |
 |---|---|---|
-| (فارغ) | DashboardStats + SurahAnalytics | لوحة البداية و«سور القرآن» |
+| (فارغ) | لا شيء: مساحة العمل تبدأ فارغة والقائمة مفتوحة بمجموعات مطوية | — |
+| `surahs` | DashboardStats + SurahAnalytics («سور القرآن») | الإحصائيات |
 | `unified` | tools/UnifiedPlatform | أدوات الجمّل |
 | `jummal` | tools/JummalCalculator | أدوات الجمّل |
 | `tables` | tools/CustomTables | أدوات الجمّل |
 | `wefq` | tools/WefqWorld | أدوات الجمّل |
 | `number-search` | tools/NumberSearch | أدوات الجمّل |
 | `number-study` | tools/NumberStudy | أدوات الجمّل |
-| `symmetric-chapters` | SymmetricChapters | الدراسات |
+| `symmetric-chapters` | SymmetricChapters (محور السور: اختيار السورة المحور ثم عرض جدولي أو رسومي؛ الرسومي هو SymmetryCircle مع خيارات الرسم) | الدراسات |
 | `symmetric-verses` | SymmetricVerses | الدراسات |
 | `symmetric-words` | SymmetricWords | الدراسات |
 | `study-chapter` | StudyChapter | الدراسات |
@@ -234,7 +235,6 @@ tools/                ← package-cpanel.mjs (حزمة النشر)
 | `math-lab` | MathLab (دفتر معادلات: سطر لكل معادلة، رسم لكل متتالية، أمثلة ومرجع). يُحمَّل بـ `lazy` في `Workspace.jsx`، والدفتر محفوظ في `localStorage` بالمفتاح `math_lab_notebook_v1` | الدراسات |
 | `chars-per-chapter` | CharsPerChapter | الإحصائيات |
 | `stats-chars` | LetterStats | الإحصائيات |
-| `charts` | SymmetryCircle (دائرة تناظر السور) | الإحصائيات |
 | `quran-chars` | QuranCharsChart | الإحصائيات |
 | `chapter-verses` | ChapterVersesChart | الإحصائيات |
 
@@ -272,7 +272,8 @@ tools/                ← package-cpanel.mjs (حزمة النشر)
 - **الروابط:** روابط البرنامج الداخلية تفتح نوافذ جديدة، والروابط الخارجية تفتح في المتصفح.
 - **الإعداد:** `electron` مثبّت على إصدار دقيق (`45.4.1`)، لأن electron-builder يرفض النطاقات.
 - **الناتج:** `desktop/release/Quran-Numerical-Studies-<الإصدار>-portable.exe` (نحو 112 ميغابايت، لأنه يحمل Chromium معه).
-- **البناء بنقرة:** نقرة مزدوجة على **`build-exe.bat`** في جذر المشروع. يثبّت المكتبات أول مرة، ويختبر، ويبني exe، ثم يفتح مجلد `desktopelease`.
+- **البناء بنقرة:** نقرة مزدوجة على **`build-exe.bat`** في جذر المشروع. يثبّت المكتبات أول مرة، ويختبر، ويبني exe، ثم يفتح مجلد `desktop
+elease`.
 
 **مشكلة معروفة:** إن ظهر «Lock file is already being held» أو تعذّر حذف `desktop/release`، فالسبب غالباً أن المجلد مفتوح في مستكشف الملفات. أغلقه وأعد المحاولة.
 
@@ -358,7 +359,7 @@ npm run package:cpanel
 
 ## 13. اقتراحات للتطوير لاحقاً
 
-- رسوم إضافية في «مخططات بيانية»، مثل توزيع الحروف حسب مكية/مدنية.
+- رسوم إضافية، مثل توزيع الحروف حسب مكية/مدنية.
 - تصدير النتائج صورة أو PDF، كما كانت دائرة التناظر تفعل.
 - شاشة إعدادات للبيانات، مثل اختيار قاعدة الهمزة. تحتاج قرار صاحب المشروع أولاً.
 - برنامج تثبيت (NSIS) إضافة إلى النسخة المحمولة: `electron-builder --win nsis`.

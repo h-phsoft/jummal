@@ -21,15 +21,15 @@ import StudyRange from '../components/StudyRange';
 import CompareRanges from '../components/CompareRanges';
 import CharsPerChapter from '../components/CharsPerChapter';
 import LetterStats from '../components/LetterStats';
-import SymmetryCircle from '../components/SymmetryCircle';
 import QuranCharsChart from '../components/QuranCharsChart';
 import ChapterVersesChart from '../components/ChapterVersesChart';
 import LoadingState from '../components/stats/LoadingState.jsx';
+import PageInfo from '../components/PageInfo.jsx';
 
 // المختبر الرياضي يُحمَّل عند فتحه فقط (فيه مكتبة mathjs)
 const MathLab = lazy(() => import('../components/MathLab'));
 
-// لوحة البداية: أرقام حقيقية محسوبة من ملفات البيانات
+// سور القرآن: أرقام حقيقية محسوبة من ملفات البيانات
 function DashboardStats() {
   const { t } = useTranslation();
   const { data } = useApiData('/api/stats/chapters');
@@ -60,7 +60,7 @@ function DashboardStats() {
 }
 
 export default function Workspace() {
-  // على الشاشات الضيقة: القائمة مطوية افتراضياً (أيقونات فقط) وتفتح فوق المحتوى
+  // القائمة مفتوحة عند الدخول ومجموعاتها مطوية، وعلى الشاشات الضيقة تبدأ أيقونات فقط وتفتح فوق المحتوى
   const isNarrow = useMediaQuery(NARROW_QUERY);
   const [openState, setOpenState] = useState({ wide: true, narrow: false });
   const isSidebarOpen = isNarrow ? openState.narrow : openState.wide;
@@ -79,8 +79,10 @@ export default function Workspace() {
       />
 
       <div className="workspace-main">
+        <PageInfo />
         <Routes>
-          <Route path="/" element={<DashboardStats />} />
+          <Route path="/" element={null} />
+          <Route path="/surahs" element={<DashboardStats />} />
           <Route path="/symmetric-chapters" element={<SymmetricChapters />} />
           <Route path="/symmetric-words" element={<SymmetricWords />} />
           <Route path="/study-chapter" element={<StudyChapter />} />
@@ -98,11 +100,10 @@ export default function Workspace() {
           <Route path="/math-lab" element={<Suspense fallback={<LoadingState />}><MathLab /></Suspense>} />
           <Route path="/chars-per-chapter" element={<CharsPerChapter />} />
           <Route path="/stats-chars" element={<LetterStats />} />
-          <Route path="/charts" element={<SymmetryCircle />} />
           <Route path="/quran-chars" element={<QuranCharsChart />} />
           <Route path="/chapter-verses" element={<ChapterVersesChart />} />
           
-          {/* Fallback to dashboard */}
+          {/* أي مسار غير معروف يعود إلى مساحة العمل الفارغة */}
           <Route path="*" element={<Navigate to="/workspace" />} />
         </Routes>
       </div>
