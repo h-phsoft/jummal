@@ -38,7 +38,11 @@ function AxisPair({ axis, opposite }) {
 
 // العرض الجدولي: كل سورة مقابل نظيرتها ومجموع آياتهما
 function SymmetricChaptersTable({ surahId }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // أول عمود يظهر على اليمين في العربية وعلى اليسار في الإنجليزية
+  const rtl = i18n.dir() === 'rtl';
+  const firstSide = rtl ? t('right_axis') : t('left_axis');
+  const lastSide = rtl ? t('left_axis') : t('right_axis');
   const { data: result, loading, error } = useApiData(`/api/analysis/symmetric-chapters/${surahId}`);
 
   if (loading || error || !result || result.baseSurah !== surahId) {
@@ -53,9 +57,9 @@ function SymmetricChaptersTable({ surahId }) {
       <AxisPair axis={axis} opposite={opposite} />
 
       <div style={{ display: 'grid', gridTemplateColumns: '5fr 2fr 5fr', gap: '1rem', marginBottom: '1rem', textAlign: 'center', fontWeight: 'bold' }}>
-        <div style={{ background: 'var(--accent-tertiary)', color: 'white', padding: '0.75rem', borderRadius: '8px' }}>{t('Chapter and Verses')} ({t('left_axis')})</div>
+        <div style={{ background: 'var(--accent-tertiary)', color: 'white', padding: '0.75rem', borderRadius: '8px' }}>{t('Chapter and Verses')} ({firstSide})</div>
         <div style={{ background: 'var(--gold-accent)', color: 'white', padding: '0.75rem', borderRadius: '8px' }}>{t('Total')}</div>
-        <div style={{ background: 'var(--accent-tertiary)', color: 'white', padding: '0.75rem', borderRadius: '8px' }}>{t('Chapter and Verses')} ({t('right_axis')})</div>
+        <div style={{ background: 'var(--accent-tertiary)', color: 'white', padding: '0.75rem', borderRadius: '8px' }}>{t('Chapter and Verses')} ({lastSide})</div>
       </div>
 
       {result.leftArray.slice(0, -1).map((left, index) => {
