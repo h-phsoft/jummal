@@ -1303,3 +1303,69 @@
   font-weight: 700;
   border-bottom: 2px solid var(--border-medium);
 }
+
+/* دليل رموز وألوان الحروف */
+.letters-guide section {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-light);
+}
+
+.letters-guide h4 {
+  margin: 0 0 0.25rem;
+  color: var(--text-primary);
+}
+
+.letters-guide p {
+  margin: 0.25rem 0;
+}
+
+.guide-group {
+  margin-top: 0.5rem;
+}
+
+.guide-key {
+  font-weight: 700;
+  padding: 0 4px;
+}
+
+.guide-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.35rem 0 0.5rem;
+}
+
+.guide-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2rem;
+  padding: 0.15rem 0.4rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  border-radius: 8px;
+  background: var(--bg-tertiary);
+  cursor: help;
+}
+
+.guide-sample {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  margin: 0.5rem 0;
+}
+
+.guide-sample .letter-chip {
+  flex-shrink: 0;
+  min-width: 56px;
+  font-size: 1.2rem;
+}
+
+/* التلميح على الحروف: مؤشر المساعدة */
+.letter-chip[title],
+.shape-btn[title] {
+  cursor: help;
+}

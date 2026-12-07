@@ -10,7 +10,7 @@ import {exportCsv} from '../tools/exportCsv.js';
 import LoadingState from './stats/LoadingState.jsx';
 import {InfoGrid} from './stats/StudyDetails.jsx';
 import {LetterBadges, LettersLegend} from './stats/LetterClass.jsx';
-import {NATURE_KEYS, letterClassName} from './stats/letterClass.js';
+import {NATURE_KEYS, letterClassName, letterTitle} from './stats/letterClass.js';
 import NumberValue from '../tools/components/NumberValue.jsx';
 
 const COLUMNS = ['Count', 'versesWith', 'versesWithout', 'chaptersWith', 'FCs', 'LCs', 'FLCs', 'FVs', 'LVs', 'FLVs'];
@@ -103,7 +103,7 @@ export default function LetterStats() {
                 <tr key={r.Char}>
                   <td>{r.ChNo}</td>
                   <td style={{fontSize: '1.3rem', fontWeight: 700}}>
-                    <span className={letterClassName(r)} style={{padding: '0 8px'}}>{r.Char}</span>
+                    <span className={letterClassName(r)} style={{padding: '0 8px'}} title={letterTitle(t, r.Char, r, r.Count)}>{r.Char}</span>
                   </td>
                   <td>{r.name}</td>
                   <td><LetterBadges info={r} /></td>

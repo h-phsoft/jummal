@@ -386,5 +386,18 @@
   "sw_match_contains_hint": "Every word containing what you typed, e.g. \"الله\" matches الله, بالله, والله, لله.",
   "sw_match_whole_hint": "The word exactly as typed, with no prefixes or suffixes, e.g. \"الله\" does not match بالله or لله.",
   "sw_match_root_hint": "Type the root (سمو, or س م و) or any word from it (سماء) to match every word of that root: السماء, السماوات, سماء.",
-  "sw_root_placeholder": "Root or a word from it"
+  "sw_root_placeholder": "Root or a word from it",
+  "letters_guide": "Letters guide",
+  "letter_count_times": "{{count}} times",
+  "guide_intro": "The 28 letters are marked in the studies with three signs at once: the letter colour, a dot above it and a coloured line under it. Hover over any letter in the app to see its classes in words.",
+  "guide_sample": "Example: the letter \"{{char}}\" on a card: {{title}}. The number under it is how many times it occurs.",
+  "guide_color_title": "Letter colour: solar or lunar",
+  "guide_color_desc": "Solar letters are orange and lunar letters blue. With a solar letter the lam of \"al\" is assimilated and not pronounced (الشمس); with a lunar letter it is pronounced (القمر).",
+  "guide_dot_title": "Small dot above the letter: nurani",
+  "guide_dot_desc": "The fourteen nurani letters are the disconnected letters at the start of surahs (الم, كهيعص, حم…). A letter without a dot is not nurani.",
+  "guide_nature_title": "Coloured line under the letter: nature",
+  "guide_nature_desc": "Each letter has one of four natures from the Tabaei 4 table: fire (red), earth (brown), air (teal), water (blue).",
+  "guide_count_title": "Number under the letter",
+  "guide_count_desc": "On letter cards (surah study, verse study, text statistics) the green number under the letter is how many times it occurs. Unused letters are shown faded with no number.",
+  "guide_hover": "Hover over any letter here or in the studies to see its classes."
 }

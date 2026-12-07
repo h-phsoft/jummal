@@ -4,7 +4,7 @@
 import {useTranslation} from 'react-i18next';
 import NumberValue from '../../tools/components/NumberValue.jsx';
 import {useApiData} from '../../hooks/useApiData.js';
-import {letterClassName, letterInfoMap} from './letterClass.js';
+import {letterClassName, letterInfoMap, letterTitle} from './letterClass.js';
 
 // items: [{label, value, isNumber}]
 export function InfoGrid({items}) {
@@ -32,7 +32,7 @@ export function LettersUsage({profile}) {
         <h4 className="tool-section-title">{t('used_letters')} ({profile.usedLetters.length})</h4>
         <div className="letters-grid">
           {profile.usedLetters.map(x => (
-            <div key={x.char} className="letter-chip">
+            <div key={x.char} className="letter-chip" title={letterTitle(t, x.char, infoMap.get(x.char), x.count)}>
               <div className={`letter ${letterClassName(infoMap.get(x.char))}`}>{x.char}</div>
               <div className="count">{x.count.toLocaleString('en-US')}</div>
             </div>
@@ -46,7 +46,7 @@ export function LettersUsage({profile}) {
         ) : (
           <div className="letters-grid">
             {profile.unusedLetters.map(c => (
-              <div key={c} className="letter-chip" style={{opacity: 0.7}}>
+              <div key={c} className="letter-chip" style={{opacity: 0.7}} title={letterTitle(t, c, infoMap.get(c))}>
                 <div className={`letter ${letterClassName(infoMap.get(c))}`}>{c}</div>
               </div>
             ))}

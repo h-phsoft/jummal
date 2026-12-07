@@ -288,6 +288,7 @@ tools/                ← package-cpanel.mjs (حزمة النشر)
 - `NumberValue`: رقم بقائمة خيارات (دراسة الرقم، الأوفاق، البحث) تفتح في تبويب جديد، والرقم في الرابط `?n=`.
 - `TextStats`: إحصاءات أحرف النص.
 - `AyatPicker`: اختيار آية بالضغط على F9.
+- `LettersGuide`: زر «دليل الحروف» في الشريط العلوي، يشرح رموز الحروف (اللون: شمسي/قمري، النقطة: نوراني، الخط السفلي: الطبيعة، الرقم: مرات الورود) مع حروف كل مجموعة. النافذة تُرسم بـ `createPortal` في `body`، لأن `backdrop-filter` في الشريط يحبس العناصر الثابتة داخله. وكل حرف ملوّن في الدراسات له تلميح من `letterTitle` في `stats/letterClass.js`.
 - `pickers/SurahPicker` و`pickers/AyahPicker` (مبنيان على `pickers/SearchSelect`): كل اختيار لسورة أو آية في الواجهة. السورة برقمها أو اسمها، والآية برقمها أو بجزء من نصها (تُعرض بالتشكيل). التصفية في `@jummal/core` (`filterSurahs`، `filterAyat`، `normalizeArabicSearch`). أي اختيار جديد لسورة أو آية يستخدمهما، لا `<select>`.
 - `WefqView` و`WordSearchTable`.
 - `stats/StudyDetails` و`stats/LineByChapter`.

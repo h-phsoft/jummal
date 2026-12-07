@@ -9,7 +9,7 @@ import {useApiData} from '../hooks/useApiData.js';
 import LoadingState from './stats/LoadingState.jsx';
 import NumberValue from '../tools/components/NumberValue.jsx';
 import {LetterBadges, LettersLegend} from './stats/LetterClass.jsx';
-import {letterClassName, letterInfoMap} from './stats/letterClass.js';
+import {letterClassName, letterInfoMap, letterTitle} from './stats/letterClass.js';
 
 const FIELDS = ['Count', 'versesWith', 'versesWithout', 'chaptersWith', 'FCs', 'LCs', 'FLCs', 'FVs', 'LVs', 'FLVs'];
 
@@ -33,7 +33,7 @@ export default function StudyCharacter() {
               key={l}
               type="button"
               className={`shape-btn ${letterClassName(infoMap.get(l))} ${letter === l ? 'active' : ''}`}
-              title={infoMap.get(l) ? infoMap.get(l).name : l}
+              title={letterTitle(t, l, infoMap.get(l))}
               onClick={() => setLetter(l)}
             >
               {l}
@@ -51,7 +51,7 @@ export default function StudyCharacter() {
         <>
           <div className="tool-card">
             <h3 className="tool-section-title" style={{textAlign: 'center', fontSize: '2rem'}}>
-              <span className={letterClassName(data)} style={{padding: '0 10px'}}>{data.Char}</span>
+              <span className={letterClassName(data)} style={{padding: '0 10px'}} title={letterTitle(t, data.Char, data, data.Count)}>{data.Char}</span>
               {data.name && <span style={{fontSize: '1.2rem', marginInlineStart: 8}}>({data.name})</span>}
             </h3>
             <div style={{marginBottom: '0.5rem'}}>

@@ -5,7 +5,7 @@ import {useMemo} from 'react';
 import {useTranslation} from 'react-i18next';
 import {computeTextStats} from '@jummal/core';
 import {useApiData} from '../../hooks/useApiData.js';
-import {letterClassName, letterInfoMap} from '../../components/stats/letterClass.js';
+import {letterClassName, letterInfoMap, letterTitle} from '../../components/stats/letterClass.js';
 
 export default function TextStats({text}) {
   const {t} = useTranslation();
@@ -27,7 +27,7 @@ export default function TextStats({text}) {
       <div className="letters-used">{stats.letters.join(' ')}</div>
       <div className="letters-grid">
         {stats.letters.map(letter => (
-          <div key={letter} className="letter-chip">
+          <div key={letter} className="letter-chip" title={letterTitle(t, letter, infoMap.get(letter), stats.counts[letter])}>
             <div className={`letter ${letterClassName(infoMap.get(letter))}`}>{letter}</div>
             <div className="count">{stats.counts[letter]}</div>
           </div>

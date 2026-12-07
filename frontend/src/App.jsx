@@ -5,6 +5,7 @@ import Home from './pages/Home';
 import Workspace from './pages/Workspace';
 import { Globe, Moon, Sun } from 'lucide-react';
 import { currentTheme, setTheme } from './services/theme.js';
+import LettersGuide from './components/LettersGuide.jsx';
 
 function App() {
   const { t, i18n } = useTranslation();
@@ -47,6 +48,7 @@ function App() {
           </Link>
         </div>
         <div className="app-nav-actions">
+          <LettersGuide />
           <button
             onClick={toggleTheme}
             className="btn btn-secondary"
