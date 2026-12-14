@@ -519,6 +519,51 @@ test('word matching: each word with its own text and match mode', () => {
     core.matchTwoWords(ayat, [{query: 'الله', text: 'o'}, {query: 'الرحمن', text: 'o'}], opts).Counts);
 });
 
+test('letters by frequency: descending, ties share a rank, percent of all letters', () => {
+  const ranked = core.lettersByFrequency([
+    {char: 'ا', count: 5}, {char: 'ب', count: 9}, {char: 'ج', count: 5}, {char: 'د', count: 1}
+  ]);
+  assert.deepEqual(ranked.map(x => [x.rank, x.char, x.count]), [[1, 'ب', 9], [2, 'ا', 5], [2, 'ج', 5], [4, 'د', 1]]);
+  assert.equal(ranked[0].percent, 45);
+  // الفاتحة: الحرف الأكثر تكراراً أولاً، ومجموع العدد = عدد الحروف
+  const fatiha = core.letterProfile(ayat.filter(a => a.swarId === 1).map(a => a.ayat28Text));
+  const list = fatiha.lettersByFrequency;
+  assert.equal(list.length, fatiha.usedLetters.length);
+  assert.equal(list.reduce((a, x) => a + x.count, 0), fatiha.letters);
+  assert.ok(list.every((x, i) => i === 0 || list[i - 1].count >= x.count));
+  assert.equal(list[0].count, Math.max(...fatiha.usedLetters.map(x => x.count)));
+  // المقطع يحمل القائمة نفسها (دراسة مقطع: الفاتحة كاملة)
+  const range = core.rangeStats(core.quranRange(ayat, {surah: 1, ayah: 1, word: 1, char: 0}, {surah: 1, ayah: 7, word: 0, char: 0}));
+  assert.deepEqual(range.lettersByFrequency, list);
+});
+
+test('axis pages: verses, words and letters for each side and the axis', () => {
+  const stats = core.chapterStats(swar, ayat);
+  const sym = core.symmetricChapters(swar, 2, stats.rows);
+  const {right, left, axis} = sym.sides;
+  // الطرفان والمحور يغطون السور الـ 114 مرة واحدة، فمجموعها مجموع القرآن
+  assert.equal(right.surahs + left.surahs + axis.surahs, 114);
+  assert.equal(right.ayahs + left.ayahs + axis.ayahs, stats.totals.Vs);
+  assert.equal(right.words + left.words + axis.words, stats.totals.Ws);
+  assert.equal(right.letters + left.letters + axis.letters, stats.totals.Cs);
+  // البقرة محوراً: المحور البقرة ومقابلتها
+  const bq = stats.rows.find(r => r.CpNo === 2);
+  assert.equal(sym.rightArray[0].words, bq.Ws);
+  assert.equal(sym.rightArray[0].letters, bq.Cs);
+  // دون إحصاءات السور: كلمات وحروف صفر، والآيات كما هي
+  assert.equal(core.symmetricChapters(swar, 2).rightArray[0].words, 0);
+
+  // محور آيات سورة: الطرفان والمحور يغطون آيات السورة مرة واحدة
+  const baqarah = core.symmetricVerses(ayat, 2, 10);
+  const s = baqarah.sides;
+  assert.equal(s.right.verses + s.left.verses + s.axis.verses, 286);
+  assert.equal(s.axis.verses, 2);
+  const bqRow = stats.rows.find(r => r.CpNo === 2);
+  assert.equal(s.right.words + s.left.words + s.axis.words, bqRow.Ws);
+  assert.equal(s.right.letters + s.left.letters + s.axis.letters, bqRow.Cs);
+  assert.equal(core.symmetricVerses(ayat, 1, 1).sides.axis.verses, 1);
+});
+
 test('surah and verse pickers: filter by number, name or verse text', () => {
   const ids = (list) => list.map(s => s.swarId);
   // بالرقم: المطابقة التامة أولاً، ثم ما يبدأ بالرقم، والأرقام العربية الهندية مقبولة

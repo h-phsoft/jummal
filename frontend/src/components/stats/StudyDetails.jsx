@@ -22,6 +22,34 @@ export function InfoGrid({items}) {
   );
 }
 
+// الحروف المستخدمة مرتبة تنازلياً بعدد التكرار (lettersByFrequency من letterProfile في @jummal/core):
+// لكل حرف ترتيبه، والحروف المتساوية في العدد تأخذ الترتيب نفسه، ونسبته من كل الحروف
+export function LettersByFrequency({profile}) {
+  const {t} = useTranslation();
+  const lettersTable = useApiData('/api/letters');
+  const infoMap = letterInfoMap(lettersTable.data);
+  const list = profile.lettersByFrequency || [];
+  if (list.length === 0) {
+    return null;
+  }
+  return (
+    <div className="tool-card">
+      <h4 className="tool-section-title">{t('letters_by_frequency')} ({list.length})</h4>
+      <p className="tool-hint" style={{marginBottom: '0.75rem'}}>{t('letters_by_frequency_hint')}</p>
+      <div className="letters-grid letters-grid-ranked">
+        {list.map(x => (
+          <div key={x.char} className="letter-chip" title={`${t('rank_n', {n: x.rank})} · ${letterTitle(t, x.char, infoMap.get(x.char), x.count)} · ${x.percent}%`}>
+            <div className="rank">{x.rank}</div>
+            <div className={`letter ${letterClassName(infoMap.get(x.char))}`}>{x.char}</div>
+            <div className="count">{x.count.toLocaleString('en-US')}</div>
+            <div className="percent">{x.percent}%</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function LettersUsage({profile}) {
   const {t} = useTranslation();
   const lettersTable = useApiData('/api/letters');

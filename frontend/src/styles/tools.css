@@ -1014,12 +1014,8 @@
 }
 
 .search-select-popup {
-  position: absolute;
-  inset-inline-start: 0;
-  top: calc(100% + 4px);
-  z-index: 1200;
-  width: max(100%, min(560px, 92vw));
-  max-width: 92vw;
+  position: fixed;
+  z-index: 1600;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -1099,13 +1095,6 @@
   color: var(--text-tertiary);
 }
 
-/* على الهاتف القائمة بعرض حقلها فلا تُحدث تمريراً أفقياً */
-@media (max-width: 640px) {
-  .search-select-popup {
-    width: 100%;
-    max-width: none;
-  }
-}
 
 /* =====================================================
    تطابق الكلمات: تظليل الكلمات في نص الآية
@@ -1368,4 +1357,117 @@
 .letter-chip[title],
 .shape-btn[title] {
   cursor: help;
+}
+
+/* الحروف مرتبة حسب التكرار: الترتيب أعلى البطاقة والنسبة أسفلها */
+.letter-chip .rank {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-tertiary);
+  padding-top: 2px;
+}
+
+.letter-chip .percent {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  padding: 0 4px 3px;
+}
+
+/* محور السور ومحور آيات سورة: ملخص الطرفين والمحور، وجدول المقاييس الثلاثة */
+.axis-sides {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.axis-side {
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-secondary);
+}
+
+.axis-side-axis {
+  border-color: var(--gold-accent);
+}
+
+.axis-side-title {
+  font-weight: 800;
+  font-size: 1.05rem;
+  text-align: center;
+  color: var(--accent-primary);
+}
+
+.axis-side-axis .axis-side-title {
+  color: var(--gold-accent);
+}
+
+.axis-side-sub {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-tertiary);
+  margin-bottom: 0.4rem;
+}
+
+.axis-side-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  border-top: 1px dashed var(--border-light);
+}
+
+.axis-pair-sum-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 1.05rem;
+}
+
+.axis-pair-sum-line strong {
+  font-size: 1.3rem;
+}
+
+.axis-table th.axis-th-side {
+  background: var(--accent-tertiary);
+  color: #fff;
+}
+
+.axis-table th.axis-th-total {
+  background: var(--gold-accent);
+  color: #fff;
+}
+
+.axis-table .axis-col-total {
+  color: var(--gold-accent);
+  font-weight: 700;
+  background: rgba(234, 179, 8, 0.08);
+}
+
+.axis-table td.axis-name {
+  font-weight: 600;
+}
+
+.axis-table tfoot td,
+.data-table tr.axis-foot td {
+  background: var(--bg-tertiary);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .axis-sides {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* صندوق مجموع طرفي المحور أعرض ليتسع لثلاثة أسطر */
+.axis-pair {
+  grid-template-columns: 4fr 3fr 4fr;
+}
+
+.axis-pair-sum-line span {
+  font-size: 0.85rem;
+  white-space: nowrap;
+  align-self: center;
 }

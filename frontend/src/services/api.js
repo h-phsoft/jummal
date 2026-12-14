@@ -42,7 +42,7 @@ const routes = [
   [/^\/api\/ayat\/(\d+)$/, async (m) => (await loadAyat()).find(a => a.ayatId === toInt(m[1])) || null],
   [/^\/api\/analysis\/characters\/surah\/(\d+)$/, async (m) => core.analyzeSurahCharacters(await loadAyat(), toInt(m[1]), await loadSwar())],
   [/^\/api\/analysis\/characters\/ayah\/(\d+)$/, async (m) => core.analyzeAyahCharacters(await loadAyat(), toInt(m[1]), await loadSwar())],
-  [/^\/api\/analysis\/symmetric-chapters\/(\d+)$/, async (m) => core.symmetricChapters(await loadSwar(), toInt(m[1]))],
+  [/^\/api\/analysis\/symmetric-chapters\/(\d+)$/, async (m) => core.symmetricChapters(await loadSwar(), toInt(m[1]), (await loadChapterStats()).rows)],
   // لكل كلمة: النص t1/t2 (n, o, rn, ro, t28) وطريقة المطابقة m1/m2 (contains, whole, root)
   [/^\/api\/analysis\/symmetric-words$/, async (m, q) => {
     const legacyText = q.get('tashkil') === 'true' ? 'n' : 'o';

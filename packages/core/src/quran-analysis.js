@@ -81,11 +81,19 @@ export function analyzeAyahCharacters(ayat, ayahId, swar) {
 }
 
 // تطابق السور: محوران يمين ويسار حول سورة (57 سورة لكل محور)
-export function symmetricChapters(swar, surahId) {
+// chapterRows (اختياري، من chapterStats): لتضاف كلمات كل سورة وحروفها
+// sides: مجاميع الطرف الأيمن (بعد سورة المحور) والطرف الأيسر (قبل السورة المقابلة) والمحور (السورة المحور + المقابلة)،
+// لكل منها {surahs, ayahs, words, letters}، والثلاثة معاً تغطي السور الـ 114 مرة واحدة
+export function symmetricChapters(swar, surahId, chapterRows = null) {
   if (surahId < 1 || surahId > 114) {
     return null;
   }
   const byId = new Map(swar.map(s => [s.swarId, s]));
+  const stats = new Map((chapterRows || []).map(r => [r.CpNo, r]));
+  const item = (s) => {
+    const st = stats.get(s.swarId);
+    return {id: s.swarId, name: s.swarName, ayahs: s.swarAyat, words: st ? st.Ws : 0, letters: st ? st.Cs : 0};
+  };
   let up = surahId;
   let down = surahId - 1 < 1 ? 114 : surahId - 1;
   let upWrapped = false;
@@ -96,8 +104,8 @@ export function symmetricChapters(swar, surahId) {
   for (let i = 1; i <= 57; i++) {
     const upSurah = byId.get(up);
     const downSurah = byId.get(down);
-    rightArray.push({id: upSurah.swarId, name: upSurah.swarName, ayahs: upSurah.swarAyat});
-    leftArray.push({id: downSurah.swarId, name: downSurah.swarName, ayahs: downSurah.swarAyat});
+    rightArray.push(item(upSurah));
+    leftArray.push(item(downSurah));
     up++;
     down--;
     if (!upWrapped && up > 114) {
@@ -110,7 +118,18 @@ export function symmetricChapters(swar, surahId) {
     }
   }
 
-  return {baseSurah: surahId, rightArray: rightArray, leftArray: leftArray};
+  const sum = (list) => ({
+    surahs: list.length,
+    ayahs: list.reduce((a, x) => a + x.ayahs, 0),
+    words: list.reduce((a, x) => a + x.words, 0),
+    letters: list.reduce((a, x) => a + x.letters, 0)
+  });
+  const sides = {
+    right: sum(rightArray.slice(1)),
+    left: sum(leftArray.slice(0, -1)),
+    axis: sum([rightArray[0], leftArray[leftArray.length - 1]])
+  };
+  return {baseSurah: surahId, rightArray: rightArray, leftArray: leftArray, sides: sides};
 }
 
 // تطابق كلمتين: الآيات التي فيها إحدى الكلمتين أو كلتاهما

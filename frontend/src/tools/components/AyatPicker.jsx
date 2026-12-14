@@ -3,6 +3,7 @@
 // يُرجع نص الآيات بالحروف الـ 28 مدموجة بمسافة
 // =====================================================
 import {useEffect, useMemo, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {useTranslation} from 'react-i18next';
 import {searchAyat} from '@jummal/core';
 import {loadAyat} from '../../services/data.js';
@@ -50,7 +51,8 @@ export default function AyatPicker({open, initialQuery = '', onClose, onSelect})
     onClose();
   };
 
-  return (
+  // في جسم الصفحة: ما يحتويها قد يحبس العناصر الثابتة (backdrop-filter أو حركة الظهور)
+  return createPortal(
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" role="dialog" aria-modal="true" onKeyDown={(e) => {
         if (e.key === 'Escape') {
@@ -107,6 +109,7 @@ export default function AyatPicker({open, initialQuery = '', onClose, onSelect})
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

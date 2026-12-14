@@ -403,6 +403,8 @@ npm run package:cpanel
 
 ## 12. ملاحظات وأمور معروفة
 
+- **العناصر المنبثقة تُرسم في `body`:** البطاقات (`.tool-card`، `.glass-card`) والشريط العلوي فيها `backdrop-filter`، وهو يحبس ما بداخلها. فالقائمة المنبثقة داخل بطاقة تظهر تحت البطاقات التالية، والعنصر الثابت (`position: fixed`) يُحسب من البطاقة لا من الشاشة. لذلك كل قائمة أو نافذة منبثقة تُرسم بـ `createPortal(..., document.body)`: `SearchSelect` (بموضع ثابت محسوب من الحقل، ويفتح للأعلى إن لم يتسع ما تحته)، و`NumberValue`، و`AyatPicker`، و`LettersGuide`. وأي عنصر منبثق جديد يتبع القاعدة نفسها.
+
 - **تحذيرات lint قديمة في كود PhsQuran:** مثل `set-state-in-effect`، و`jsx-key` في `NumberStudy`، و`Date` في التذييل. ليست أخطاء.
 - **لوحة المتصفح المدمجة في بيئة التطوير:** لا تدعم Service Worker، ولا تُشغّل حركة الرسوم وهي مخفية. اختبر العمل دون إنترنت والرسوم في Chromium حقيقي، مثل Electron من `node_modules/electron/dist/electron.exe`.
 - **npm 11 يحظر سكربتات التثبيت افتراضياً:** Electron 45 لا يحتاجها، فينزل ملفه عند أول استخدام أو عبر `node node_modules/electron/install.js`. السكربت المحظور الوحيد `electron-winstaller`، وهو غير مطلوب للنسخة المحمولة.

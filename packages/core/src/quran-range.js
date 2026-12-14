@@ -169,6 +169,7 @@ export function rangeStats(range) {
     firstLetter: profile.firstLetter,
     lastLetter: profile.lastLetter,
     usedLetters: profile.usedLetters,
+    lettersByFrequency: profile.lettersByFrequency,
     unusedLetters: profile.unusedLetters,
     letterCounts: letterCounts,
     tables: tablesData.map((table, i) => ({key: RANGE_TABLE_KEYS[i], name: table.name, total: tables[i]})),

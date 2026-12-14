@@ -4,7 +4,7 @@
 // =====================================================
 import {useMemo, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {Plus, X} from 'lucide-react';
+import {ArrowLeftRight, Plus, X} from 'lucide-react';
 import {BASE_LETTERS, countWordInRange, cleanArabicText, evaluateExpression, rangeVariables, tablesData} from '@jummal/core';
 import {useApiData} from '../hooks/useApiData.js';
 import {useStoredList} from '../hooks/useStoredList.js';
@@ -91,6 +91,13 @@ export default function CompareRanges() {
     setStats({A: a, B: b});
   };
 
+  // تبديل المقطعين: الأول مكان الثاني والعكس، ومعهما النتائج المحسوبة إن وُجدت فتبقى الصفحة متسقة دون إعادة حساب
+  const swapRanges = () => {
+    setRanges(r => ({A: r.B, B: r.A}));
+    setStats(s => (s ? {A: s.B, B: s.A} : s));
+    setError('');
+  };
+
   const addWord = () => {
     const w = cleanArabicText(wordInput).replace(/\s+/g, '');
     if (w && !words.includes(w)) {
@@ -162,6 +169,10 @@ export default function CompareRanges() {
         <div className="tool-row" style={{justifyContent: 'center', marginTop: '1rem'}}>
           <button type="button" className="btn btn-primary" disabled={busy} onClick={calculate}>
             {busy ? t('loading') : t('calculate')}
+          </button>
+          <button type="button" className="btn btn-secondary" disabled={busy} onClick={swapRanges} title={t('swap_ranges_hint')}>
+            <ArrowLeftRight size={16} style={{marginInlineEnd: 6, verticalAlign: 'middle'}} />
+            {t('swap_ranges')}
           </button>
         </div>
         {error && <div className="result-banner error">{error}</div>}

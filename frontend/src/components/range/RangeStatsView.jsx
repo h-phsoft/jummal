@@ -10,7 +10,7 @@ import RangeChart from './RangeChart.jsx';
 import {pointLabel, SERIES_COLORS} from './rangePoints.js';
 import NumberValue from '../../tools/components/NumberValue.jsx';
 import {exportCsv} from '../../tools/exportCsv.js';
-import {InfoGrid, LettersUsage} from '../stats/StudyDetails.jsx';
+import {InfoGrid, LettersByFrequency, LettersUsage} from '../stats/StudyDetails.jsx';
 
 const SEGMENTS_PREVIEW = 30;
 const WORDS_PREVIEW = 100;
@@ -105,6 +105,8 @@ export default function RangeStatsView({stats, tables, csvName = 'range'}) {
         )}
         <LettersUsage profile={stats} />
       </div>
+
+      <LettersByFrequency profile={stats} />
 
       <div className="tool-card">
         <h3 className="tool-section-title">{t('range_chart_letters')}</h3>

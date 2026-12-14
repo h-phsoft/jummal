@@ -8,20 +8,27 @@ import { useApiData } from '../hooks/useApiData.js';
 import LoadingState from './stats/LoadingState.jsx';
 import SymmetryCircle from './SymmetryCircle.jsx';
 import { SurahPicker } from './pickers/QuranPickers.jsx';
+import AxisSides from './stats/AxisSides.jsx';
 
-// بطاقة سورة في طرف المحور: اسمها وترتيبها بجانبه كباقي السور، وعدد آياتها
+const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+const METRICS = ['ayahs', 'words', 'letters'];
+const METRIC_LABEL = { ayahs: 'st_verses', words: 'st_words', letters: 'st_letters' };
+
+// بطاقة سورة في طرف المحور: اسمها وترتيبها، وآياتها وكلماتها وحروفها
 function AxisSurah({ label, surah, idFirst }) {
   const { t } = useTranslation();
   return (
     <div className="axis-pair-surah">
       <div className="axis-pair-label">{label}</div>
       <div className="axis-pair-name">{idFirst ? `${surah.id} - ${surah.name}` : `${surah.name} - ${surah.id}`}</div>
-      <div className="axis-pair-meta">{t('ayahs_count', { count: surah.ayahs })}</div>
+      {METRICS.map(m => (
+        <div key={m} className="axis-pair-meta">{t(METRIC_LABEL[m])}: {fmt(surah[m])}</div>
+      ))}
     </div>
   );
 }
 
-// طرفا المحور: السورة المحور والسورة المقابلة لها ومجموع آياتهما
+// طرفا المحور: السورة المحور والسورة المقابلة لها ومجموع آياتهما وكلماتهما وحروفهما
 // تتكرر أعلى الجدول وأسفله لأن المحور طويل
 function AxisPair({ axis, opposite }) {
   const { t } = useTranslation();
@@ -30,14 +37,31 @@ function AxisPair({ axis, opposite }) {
       <AxisSurah label={t('axis_surah')} surah={axis} />
       <div className="axis-pair-total">
         <div className="axis-pair-label">{t('axis_pair_total')}</div>
-        <div className="axis-pair-sum">{axis.ayahs + opposite.ayahs}</div>
+        {METRICS.map(m => (
+          <div key={m} className="axis-pair-sum-line">
+            <span>{t(METRIC_LABEL[m])}</span>
+            <strong>{fmt(axis[m] + opposite[m])}</strong>
+          </div>
+        ))}
       </div>
       <AxisSurah label={t('opposite_surah')} surah={opposite} idFirst />
     </div>
   );
 }
 
-// العرض الجدولي: كل سورة مقابل نظيرتها ومجموع آياتهما
+// ملخص الطرفين والمحور: عدد السور والآيات والكلمات والحروف لكل منها
+function SidesSummary({ sides, firstSide, lastSide }) {
+  const { t } = useTranslation();
+  const box = (key, title, data) => ({
+    key: key,
+    title: title,
+    sub: t('surahs_count', { count: data.surahs }),
+    lines: METRICS.map(m => ({ label: t(METRIC_LABEL[m]), value: data[m] }))
+  });
+  return <AxisSides boxes={[box('left', firstSide, sides.left), box('axis', t('axis_label'), sides.axis), box('right', lastSide, sides.right)]} />;
+}
+
+// العرض الجدولي: كل سورة مقابل نظيرتها، ولكل طرف آياته وكلماته وحروفه، وفي الوسط مجموع الاثنين
 function SymmetricChaptersTable({ surahId }) {
   const { t, i18n } = useTranslation();
   // أول عمود يظهر على اليمين في العربية وعلى اليسار في الإنجليزية
@@ -52,31 +76,52 @@ function SymmetricChaptersTable({ surahId }) {
 
   const axis = result.rightArray[0];
   const opposite = result.leftArray[result.leftArray.length - 1];
+  const rows = result.leftArray.slice(0, -1).map((left, index) => ({ left, right: result.rightArray[index + 1] }));
+  const { left: leftSum, right: rightSum } = result.sides;
 
   return (
-    <div style={{ background: 'var(--bg-secondary)', padding: '2rem', borderRadius: '12px', border: '1px solid var(--border-medium)' }}>
+    <div className="axis-chapters">
+      <SidesSummary sides={result.sides} firstSide={firstSide} lastSide={lastSide} />
       <AxisPair axis={axis} opposite={opposite} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '5fr 2fr 5fr', gap: '1rem', marginBottom: '1rem', textAlign: 'center', fontWeight: 'bold' }}>
-        <div style={{ background: 'var(--accent-tertiary)', color: 'white', padding: '0.75rem', borderRadius: '8px' }}>{t('Chapter and Verses')} ({firstSide})</div>
-        <div style={{ background: 'var(--gold-accent)', color: 'white', padding: '0.75rem', borderRadius: '8px' }}>{t('Total')}</div>
-        <div style={{ background: 'var(--accent-tertiary)', color: 'white', padding: '0.75rem', borderRadius: '8px' }}>{t('Chapter and Verses')} ({lastSide})</div>
+      <div className="table-wrap">
+        <table className="data-table axis-table">
+          <thead>
+            <tr>
+              <th colSpan={4} className="axis-th-side">{firstSide}</th>
+              <th colSpan={3} className="axis-th-total">{t('Total')}</th>
+              <th colSpan={4} className="axis-th-side">{lastSide}</th>
+            </tr>
+            <tr>
+              <th>{t('Surah')}</th>
+              {METRICS.map(m => <th key={`l${m}`}>{t(METRIC_LABEL[m])}</th>)}
+              {METRICS.map(m => <th key={`s${m}`} className="axis-col-total">{t(METRIC_LABEL[m])}</th>)}
+              {[...METRICS].reverse().map(m => <th key={`r${m}`}>{t(METRIC_LABEL[m])}</th>)}
+              <th>{t('Surah')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ left, right }) => (
+              <tr key={left.id}>
+                <td className="axis-name">{left.name} - {left.id}</td>
+                {METRICS.map(m => <td key={`l${m}`}>{fmt(left[m])}</td>)}
+                {METRICS.map(m => <td key={`s${m}`} className="axis-col-total">{fmt(left[m] + right[m])}</td>)}
+                {[...METRICS].reverse().map(m => <td key={`r${m}`}>{fmt(right[m])}</td>)}
+                <td className="axis-name">{right.id} - {right.name}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>{t('side_total')}</td>
+              {METRICS.map(m => <td key={`l${m}`}>{fmt(leftSum[m])}</td>)}
+              {METRICS.map(m => <td key={`s${m}`} className="axis-col-total">{fmt(leftSum[m] + rightSum[m])}</td>)}
+              {[...METRICS].reverse().map(m => <td key={`r${m}`}>{fmt(rightSum[m])}</td>)}
+              <td>{t('side_total')}</td>
+            </tr>
+          </tfoot>
+        </table>
       </div>
-
-      {result.leftArray.slice(0, -1).map((left, index) => {
-        const right = result.rightArray[index + 1];
-        return (
-          <div key={index} style={{ display: 'grid', gridTemplateColumns: '4fr 1fr 2fr 1fr 4fr', gap: '0.5rem', marginBottom: '0.5rem', alignItems: 'center' }}>
-            <div style={{ padding: '0.5rem', background: 'var(--glass-bg)', borderRadius: '6px', textAlign: 'right', border: '1px solid var(--border-light)' }}>{left.name} - {left.id}</div>
-            <div style={{ padding: '0.5rem', background: 'var(--glass-bg)', borderRadius: '6px', textAlign: 'center', fontWeight: 'bold', color: 'var(--accent-primary)' }}>{left.ayahs}</div>
-            <div style={{ padding: '0.5rem', background: 'var(--bg-primary)', borderRadius: '6px', textAlign: 'center', fontWeight: 'bold', border: '1px solid var(--gold-accent)', color: 'var(--gold-accent)' }}>
-              {left.ayahs + right.ayahs}
-            </div>
-            <div style={{ padding: '0.5rem', background: 'var(--glass-bg)', borderRadius: '6px', textAlign: 'center', fontWeight: 'bold', color: 'var(--accent-primary)' }}>{right.ayahs}</div>
-            <div style={{ padding: '0.5rem', background: 'var(--glass-bg)', borderRadius: '6px', textAlign: 'left', border: '1px solid var(--border-light)' }}>{right.id} - {right.name}</div>
-          </div>
-        );
-      })}
 
       <AxisPair axis={axis} opposite={opposite} />
     </div>

@@ -7,7 +7,7 @@ import {useTranslation} from 'react-i18next';
 import {useApiData} from '../hooks/useApiData.js';
 import {apiGet} from '../services/api.js';
 import LoadingState from './stats/LoadingState.jsx';
-import {InfoGrid, LettersUsage} from './stats/StudyDetails.jsx';
+import {InfoGrid, LettersByFrequency, LettersUsage} from './stats/StudyDetails.jsx';
 import {SurahPicker} from './pickers/QuranPickers.jsx';
 
 export default function StudyChapter() {
@@ -34,6 +34,7 @@ export default function StudyChapter() {
       </div>
 
       {result && (
+        <>
         <div className="tool-card">
           <h3 className="tool-section-title" style={{textAlign: 'center', fontSize: '1.6rem'}}>{t('surah_title', {name: result.surahName})}</h3>
           <InfoGrid items={[
@@ -48,6 +49,8 @@ export default function StudyChapter() {
           ]} />
           <LettersUsage profile={result} />
         </div>
+        <LettersByFrequency profile={result} />
+        </>
       )}
     </div>
   );

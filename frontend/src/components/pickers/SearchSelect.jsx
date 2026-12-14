@@ -1,12 +1,41 @@
 // =====================================================
 // قائمة اختيار مع بحث: زر بشكل حقل الاختيار، يفتح قائمة فوقها حقل تصفية
 // الأسهم للتنقل، الإدخال للاختيار، Esc للإغلاق، والنقر خارجها يغلقها
+// القائمة تُرسم في جسم الصفحة (createPortal) بموضع ثابت محسوب من الحقل: البطاقات فيها
+// backdrop-filter يحبس ما بداخلها، فلو رُسمت داخل البطاقة لظهرت تحت البطاقات التالية
 // =====================================================
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 
 // أقصى عدد يُرسم في القائمة دفعة واحدة (أطول سورة 286 آية)
 const MAX_SHOWN = 300;
+const MARGIN = 8;
+const POPUP_MAX_WIDTH = 560;
+const LIST_MAX_HEIGHT = 340;
+// حقل البحث وحواف القائمة فوق القائمة نفسها
+const POPUP_CHROME = 70;
+
+// موضع القائمة من موضع الحقل: تحته، أو فوقه إن لم يتسع ما تحته، ولا تخرج عن الشاشة
+function popupPosition(button) {
+  const r = button.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const narrow = vw <= 640;
+  const width = Math.min(narrow ? r.width : Math.max(r.width, Math.min(POPUP_MAX_WIDTH, vw * 0.92)), vw - MARGIN * 2);
+  const rtl = getComputedStyle(button).direction === 'rtl';
+  // تبدأ من جهة بداية الحقل: يمينه في العربية ويساره في الإنجليزية
+  let left = rtl ? r.right - width : r.left;
+  left = Math.max(MARGIN, Math.min(left, vw - width - MARGIN));
+  const below = vh - r.bottom - MARGIN;
+  const above = r.top - MARGIN;
+  const up = below < 220 && above > below;
+  const room = Math.max(120, (up ? above : below) - 4);
+  const listHeight = Math.min(LIST_MAX_HEIGHT, room - POPUP_CHROME);
+  return up
+    ? { left, width, bottom: vh - r.top + 4, listHeight }
+    : { left, width, top: r.bottom + 4, listHeight };
+}
 
 export default function SearchSelect({
   items,
@@ -27,7 +56,10 @@ export default function SearchSelect({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
+  const [pos, setPos] = useState(null);
   const rootRef = useRef(null);
+  const buttonRef = useRef(null);
+  const popupRef = useRef(null);
   const inputRef = useRef(null);
   const listRef = useRef(null);
   const listId = useId();
@@ -57,13 +89,35 @@ export default function SearchSelect({
       inputRef.current.focus();
     }
     const onDown = (e) => {
-      if (rootRef.current && !rootRef.current.contains(e.target)) {
+      const inside = (rootRef.current && rootRef.current.contains(e.target))
+        || (popupRef.current && popupRef.current.contains(e.target));
+      if (!inside) {
         close();
       }
     };
     document.addEventListener('mousedown', onDown);
     return () => document.removeEventListener('mousedown', onDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  // موضع القائمة: يُحسب عند الفتح، ويتبع الحقل عند التمرير أو تغيير حجم النافذة
+  useLayoutEffect(() => {
+    if (!open) {
+      setPos(null);
+      return undefined;
+    }
+    const place = () => {
+      if (buttonRef.current) {
+        setPos(popupPosition(buttonRef.current));
+      }
+    };
+    place();
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+    return () => {
+      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('resize', place);
+    };
   }, [open]);
 
   // إبقاء العنصر المحدد ظاهراً عند التنقل بالأسهم
@@ -99,6 +153,7 @@ export default function SearchSelect({
     <div ref={rootRef} className={`search-select ${className}`} style={style}>
       <button
         type="button"
+        ref={buttonRef}
         className="tool-select search-select-button"
         disabled={disabled}
         aria-haspopup="listbox"
@@ -119,8 +174,13 @@ export default function SearchSelect({
         <ChevronDown size={16} aria-hidden="true" />
       </button>
 
-      {open && (
-        <div className="search-select-popup">
+      {open && pos && createPortal(
+        <div
+          ref={popupRef}
+          className="search-select-popup"
+          dir={buttonRef.current ? getComputedStyle(buttonRef.current).direction : undefined}
+          style={{ left: pos.left, width: pos.width, top: pos.top, bottom: pos.bottom }}
+        >
           <input
             ref={inputRef}
             type="search"
@@ -137,7 +197,7 @@ export default function SearchSelect({
             }}
             onKeyDown={onKeyDown}
           />
-          <ul ref={listRef} id={listId} className="search-select-list" role="listbox" aria-label={ariaLabel}>
+          <ul ref={listRef} id={listId} className="search-select-list" role="listbox" aria-label={ariaLabel} style={{ maxHeight: pos.listHeight }}>
             {shown.length === 0 && <li className="search-select-empty">{noResults}</li>}
             {shown.map((item, i) => {
               const key = getKey(item);
@@ -158,7 +218,8 @@ export default function SearchSelect({
               );
             })}
           </ul>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

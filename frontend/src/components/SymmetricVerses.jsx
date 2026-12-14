@@ -9,6 +9,7 @@ import {apiGet} from '../services/api.js';
 import LoadingState from './stats/LoadingState.jsx';
 import NumberValue from '../tools/components/NumberValue.jsx';
 import {AyahPicker, SurahPicker} from './pickers/QuranPickers.jsx';
+import AxisSides from './stats/AxisSides.jsx';
 
 export default function SymmetricVerses() {
   const {t} = useTranslation();
@@ -78,6 +79,21 @@ export default function SymmetricVerses() {
           <h3 className="tool-section-title" style={{textAlign: 'center'}}>
             {t('symmetric_verses_title', {surah: result.surahName, ayah: result.startAyah, total: result.totalAyahs})}
           </h3>
+          {result.sides && (
+            <AxisSides boxes={[
+              ['right', t('right_axis'), result.sides.right],
+              ['axis', t('axis_label'), result.sides.axis],
+              ['left', t('left_axis'), result.sides.left]
+            ].map(([key, title, data]) => ({
+              key: key,
+              title: title,
+              lines: [
+                {label: t('st_verses'), value: data.verses},
+                {label: t('st_words'), value: data.words},
+                {label: t('st_letters'), value: data.letters}
+              ]
+            }))} />
+          )}
           <div className="table-wrap" style={{maxHeight: '70vh'}}>
             <table className="data-table">
               <thead>
@@ -108,6 +124,20 @@ export default function SymmetricVerses() {
                 ))}
                 {result.opposite && singleRow(result.opposite, t('opposite_verse'))}
               </tbody>
+              {result.sides && (
+                <tfoot>
+                  <tr className="axis-foot">
+                    <td>{t('side_total')} ({result.sides.right.verses})</td>
+                    <td>{result.sides.right.words}</td>
+                    <td>{result.sides.right.letters}</td>
+                    <td className="cell-match">{result.sides.right.words + result.sides.left.words}</td>
+                    <td className="cell-match">{result.sides.right.letters + result.sides.left.letters}</td>
+                    <td>{result.sides.left.letters}</td>
+                    <td>{result.sides.left.words}</td>
+                    <td>{t('side_total')} ({result.sides.left.verses})</td>
+                  </tr>
+                </tfoot>
+              )}
             </table>
           </div>
         </div>

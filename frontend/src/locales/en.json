@@ -364,7 +364,7 @@
   "chart_options": "Chart options",
   "axis_surah": "Axis surah",
   "opposite_surah": "Opposite surah",
-  "axis_pair_total": "Total verses of both",
+  "axis_pair_total": "Total of both surahs",
   "picker_search_surah": "Search by surah number or name",
   "picker_search_ayah": "Search by verse number or part of its text",
   "sw_mode": "Match",
@@ -399,5 +399,13 @@
   "guide_nature_desc": "Each letter has one of four natures from the Tabaei 4 table: fire (red), earth (brown), air (teal), water (blue).",
   "guide_count_title": "Number under the letter",
   "guide_count_desc": "On letter cards (surah study, verse study, text statistics) the green number under the letter is how many times it occurs. Unused letters are shown faded with no number.",
-  "guide_hover": "Hover over any letter here or in the studies to see its classes."
+  "guide_hover": "Hover over any letter here or in the studies to see its classes.",
+  "letters_by_frequency": "Letters by frequency",
+  "letters_by_frequency_hint": "From most to least frequent. Above each letter is its rank, below it the number of occurrences and its share of all letters. Letters with the same count share a rank.",
+  "rank_n": "Rank {{n}}",
+  "swap_ranges": "Swap ranges",
+  "swap_ranges_hint": "Put range A in place of B and the other way round, with their results",
+  "axis_label": "Axis",
+  "side_total": "Side total",
+  "surahs_count": "{{count}} surahs"
 }

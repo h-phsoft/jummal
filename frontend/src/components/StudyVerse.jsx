@@ -7,7 +7,7 @@ import {useTranslation} from 'react-i18next';
 import {useApiData} from '../hooks/useApiData.js';
 import {apiGet} from '../services/api.js';
 import LoadingState from './stats/LoadingState.jsx';
-import {InfoGrid, LettersUsage} from './stats/StudyDetails.jsx';
+import {InfoGrid, LettersByFrequency, LettersUsage} from './stats/StudyDetails.jsx';
 import {AyahPicker, SurahPicker} from './pickers/QuranPickers.jsx';
 
 export default function StudyVerse() {
@@ -73,6 +73,7 @@ export default function StudyVerse() {
             ]} />
             <LettersUsage profile={result} />
           </div>
+          <LettersByFrequency profile={result} />
         </>
       )}
     </div>

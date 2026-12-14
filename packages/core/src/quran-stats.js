@@ -38,6 +38,22 @@ function countLetters(text) {
 
 // ملف حروف مجموعة نصوص متتالية (سورة أو آية): الحرف الأول والأخير،
 // الحروف المستخدمة بتكرارها والحروف غير المستخدمة (بالترتيب الأبجدي)
+// الحروف المستخدمة مرتبة تنازلياً بعدد التكرار، والمتساوية بالترتيب الأبجدي وبالترتيب نفسه (1، 2، 2، 4)
+// لكل حرف: rank الترتيب، char، count، percent نسبته من كل الحروف
+export function lettersByFrequency(usedLetters) {
+  const total = usedLetters.reduce((a, x) => a + x.count, 0);
+  const sorted = usedLetters
+    .map((x, i) => ({char: x.char, count: x.count, order: i}))
+    .sort((a, b) => (b.count - a.count) || (a.order - b.order));
+  return sorted.map((x, i) => {
+    let rank = i + 1;
+    while (rank > 1 && sorted[rank - 2].count === x.count) {
+      rank--;
+    }
+    return {rank: rank, char: x.char, count: x.count, percent: total ? Math.round((x.count / total) * 10000) / 100 : 0};
+  });
+}
+
 export function letterProfile(texts) {
   const counts = new Array(BASE_LETTERS.length).fill(0);
   let words = 0;
@@ -47,12 +63,14 @@ export function letterProfile(texts) {
     });
     words += wordCount(text);
   });
+  const usedLetters = BASE_LETTERS.map((char, i) => ({char: char, count: counts[i]})).filter(x => x.count > 0);
   return {
     firstLetter: texts.length ? firstLetter(texts[0]) : '',
     lastLetter: texts.length ? lastLetter(texts[texts.length - 1]) : '',
     words: words,
     letters: counts.reduce((a, b) => a + b, 0),
-    usedLetters: BASE_LETTERS.map((char, i) => ({char: char, count: counts[i]})).filter(x => x.count > 0),
+    usedLetters: usedLetters,
+    lettersByFrequency: lettersByFrequency(usedLetters),
     unusedLetters: BASE_LETTERS.filter((char, i) => counts[i] === 0)
   };
 }
@@ -264,13 +282,26 @@ export function symmetricVerses(ayat, surahId, startAyah) {
     const right = (axis + k) % n;
     pairs.push({right: info(right), left: info(mirrorIndex(axis, right, n))});
   }
+  const opposite = n % 2 === 0 ? info((axis + n / 2) % n) : null;
+  // مجاميع الطرف الأيمن والطرف الأيسر والمحور (آية المحور والمقابلة إن وُجدت): {verses, words, letters}
+  const sum = (items) => ({
+    verses: items.length,
+    words: items.reduce((a, x) => a + x.words, 0),
+    letters: items.reduce((a, x) => a + x.letters, 0)
+  });
+  const axisInfo = info(axis);
   return {
     surahId: surahId,
     surahName: list[0].swarName,
     totalAyahs: n,
     startAyah: startAyah,
-    axis: info(axis),
+    axis: axisInfo,
     pairs: pairs,
-    opposite: n % 2 === 0 ? info((axis + n / 2) % n) : null
+    opposite: opposite,
+    sides: {
+      right: sum(pairs.map(p => p.right)),
+      left: sum(pairs.map(p => p.left)),
+      axis: sum(opposite ? [axisInfo, opposite] : [axisInfo])
+    }
   };
 }
