@@ -95,21 +95,23 @@ export function matchTwoWords(ayat, specs, options = {}) {
   ayat.forEach(ayah => {
     const display = split(ayah.ayatNText);
     const marks = new Array(display.length).fill(0);
+    // قاعدة العدّ: العدد هو مواضع الكلمات المطابقة في نص الحروف 28 (المتميزة)، أياً كان النص الذي بُحث فيه.
+    // نصوص العثماني متقابلة كلمة بكلمة، والإملائي يُقابَل بخريطة qAlignData
     const counts = prepared.map((p, k) => {
       const tokens = split(ayah[FIELD[p.text]]);
       const map = ALIGN[p.text] ? (options.alignIndex.get(ayah.ayatId) || {})[ALIGN[p.text]] : null;
-      let count = 0;
+      const positions = new Set();
       tokens.forEach((w, j) => {
         if (!p.test(w)) {
           return;
         }
-        count++;
         const at = map ? map[j] : j;
         if (at !== undefined && at >= 0 && at < marks.length) {
+          positions.add(at);
           marks[at] |= (k + 1);
         }
       });
-      return count;
+      return positions.size;
     });
     if (counts[0] > 0 || counts[1] > 0) {
       const both = counts[0] > 0 && counts[1] > 0 ? 1 : 0;

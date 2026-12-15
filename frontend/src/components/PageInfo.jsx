@@ -15,15 +15,19 @@ const PAGES = {
   'symmetric-chapters': { title: 'menu_symmetric_chapters', info: 'info_symmetric_chapters' },
   'symmetric-verses': { title: 'menu_symmetric_verses', info: 'info_symmetric_verses' },
   'symmetric-words': { title: 'menu_symmetric_words', info: 'info_symmetric_words' },
+  'study-root': { title: 'menu_study_root', info: 'info_study_root' },
+  'opposite-words': { title: 'menu_opposite_words', info: 'info_opposite_words' },
+  'distribution': { title: 'menu_distribution', info: 'info_distribution' },
+  'letter-heatmap': { title: 'menu_letter_heatmap', info: 'info_letter_heatmap' },
+  'chance-test': { title: 'menu_chance_test', info: 'info_chance_test' },
+  'methodology': { title: 'menu_methodology', info: 'info_methodology' },
   'unified': { title: 'tool_unified', info: 'info_unified' },
   'jummal': { title: 'tool_jummal', info: 'info_jummal' },
   'tables': { title: 'tool_tables', info: 'info_tables' },
   'wefq': { title: 'tool_wefq', info: 'info_wefq' },
   'number-search': { title: 'tool_number_search', info: 'info_number_search' },
   'number-study': { title: 'tool_number_study', info: 'info_number_study' },
-  'chars-per-chapter': { title: 'menu_stats_chars_per_chapter', info: 'info_chars_per_chapter' },
-  'stats-chars': { title: 'menu_stats_chars', info: 'info_stats_chars' },
-  'quran-chars': { title: 'menu_stats_quran_chars', info: 'info_quran_chars' },
+  'quran-chars': { title: 'menu_quran_letters', info: 'info_quran_letters' },
   'chapter-verses': { title: 'menu_stats_chapter_verses', info: 'info_chapter_verses' }
 };
 

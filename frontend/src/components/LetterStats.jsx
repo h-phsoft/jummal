@@ -17,7 +17,7 @@ const COLUMNS = ['Count', 'versesWith', 'versesWithout', 'chaptersWith', 'FCs', 
 const SOLAR_COLOR = '#d97706';
 const LUNAR_COLOR = '#0284c7';
 
-export default function LetterStats() {
+export default function LetterStats({embedded = false}) {
   const {t} = useTranslation();
   const {data, loading, error} = useApiData('/api/stats/letters');
 
@@ -40,7 +40,7 @@ export default function LetterStats() {
       <div className="tool-card">
         <div className="tool-row" style={{justifyContent: 'space-between'}}>
           <div>
-            <h2 className="tool-title">{t('menu_stats_chars')}</h2>
+            {!embedded && <h2 className="tool-title">{t('menu_stats_chars')}</h2>}
             <p className="tool-subtitle">{t('stats_chars_desc')}</p>
           </div>
           <button type="button" className="btn btn-secondary btn-sm" onClick={exportTable}>

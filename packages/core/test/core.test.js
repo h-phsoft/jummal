@@ -564,6 +564,75 @@ test('axis pages: verses, words and letters for each side and the axis', () => {
   assert.equal(core.symmetricVerses(ayat, 1, 1).sides.axis.verses, 1);
 });
 
+test('phase 1 studies: root study, distribution, letter matrix, pairs, chance', () => {
+  const rootIndex = core.buildRootIndex(words, readData(core.DATA_FILES.roots));
+  const stats = core.chapterStats(swar, ayat);
+
+  // دراسة جذر: سمو بكلمة منه، ومجموع الصيغ = مجموع السور = العدد الكلي
+  const sama = core.rootStudy(ayat, words, rootIndex, 'سماء');
+  assert.equal(sama.root, 'سمو');
+  assert.equal(sama.via, 'word');
+  assert.equal(sama.forms.reduce((s, f) => s + f.count, 0), sama.total);
+  assert.equal(sama.surahs.reduce((s, x) => s + x.count, 0), sama.total);
+  assert.ok(sama.forms.some(f => f.text28 === 'السموت') && sama.forms.some(f => f.text28 === 'السما'));
+  assert.equal(sama.first.surah, 2);
+  assert.ok(sama.forms.every((f, i) => i === 0 || sama.forms[i - 1].count >= f.count));
+  assert.equal(core.rootStudy(ayat, words, rootIndex, 'كلمةليست').total, 0);
+
+  // التوزيع: الحرف على السور مجموعه = تكرار الحرف في القرآن، والأجزاء 30
+  const lam = core.countPerUnit(ayat, 'surah', core.letterCounter('ل'));
+  assert.equal(lam.units.length, 114);
+  assert.equal(lam.total, stats.totals.letters[core.BASE_LETTERS.indexOf('ل')]);
+  const byJuz = core.countPerUnit(ayat, 'juz', core.letterCounter('ل'));
+  assert.equal(byJuz.units.length, 30);
+  assert.equal(byJuz.total, lam.total);
+  // الجذر بالتوزيع = دراسة الجذر
+  assert.equal(core.countPerUnit(ayat, 'surah', core.rootCounter(rootIndex, 'سمو')).total, sama.total);
+  // الكلمة بقواعد الحروف 28: الآخرة تصير الاخره
+  assert.ok(core.countPerUnit(ayat, 'surah', core.wordCounter('الآخرة', 'whole')).total > 50);
+
+  // مع اللواصق: صيغ كل وحدة، ومجموع صيغها = عددها، والكلمة نفسها بلا صيغ
+  const kitab = core.countPerUnit(ayat, 'surah', core.wordCounter('كتب', 'contains'));
+  assert.ok(kitab.forms.length > 1 && kitab.forms.some(f => f.form === 'الكتب'));
+  assert.ok(kitab.units.every(u => u.forms.reduce((s, f) => s + f.count, 0) === u.count));
+  assert.equal(kitab.forms.reduce((s, f) => s + f.count, 0), kitab.total);
+  assert.equal(core.countPerUnit(ayat, 'surah', core.wordCounter('الكتب', 'whole')).forms, undefined);
+  // استبعاد صيغة: يخرج عددها من المجموع، وتبقى في allForms معلَّمة مستبعدة
+  const noKatabna = core.countPerUnit(ayat, 'surah', core.wordCounter('كتب', 'contains', ['كتبنا']));
+  const katabna = kitab.forms.find(f => f.form === 'كتبنا').count;
+  assert.equal(noKatabna.total, kitab.total - katabna);
+  assert.equal(noKatabna.excludedCount, katabna);
+  assert.ok(!noKatabna.forms.some(f => f.form === 'كتبنا'));
+  assert.ok(noKatabna.allForms.find(f => f.form === 'كتبنا').excluded);
+  assert.equal(noKatabna.allForms.length, kitab.forms.length);
+  assert.ok(core.countPerUnit(ayat, 'juz', core.rootCounter(rootIndex, 'سمو')).forms.some(f => f.form === 'السموت'));
+  // مصفوفة الحروف: النسب في كل سورة مجموعها 1
+  const mx = core.letterSurahMatrix(stats.rows);
+  assert.equal(mx.rows.length, 114);
+  assert.ok(mx.rows.every(r => Math.abs(r.shares.reduce((a, b) => a + b, 0) - 1) < 1e-9));
+  assert.ok(mx.maxShare.every(v => v > 0 && v <= 1));
+
+  // الكلمات المتقابلة: عدّ الكلمة نفسها = مجموع التوزيع
+  const [pair] = core.countPairs(ayat, [['الليل', 'النهار']], 'whole', rootIndex);
+  assert.equal(pair.countA, core.countPerUnit(ayat, 'surah', core.wordCounter('الليل', 'whole')).total);
+  assert.equal(pair.diff, pair.countA - pair.countB);
+  const [byRoot] = core.countPairs(ayat, [['سماء', 'أرض']], 'root', rootIndex);
+  assert.deepEqual(byRoot.rootsA, ['سمو']);
+  assert.equal(byRoot.countA, sama.total);
+
+  // اختبار الصدفة: 3 من 3 مضاعفات 19 = (1/19)^3، والتصحيح بعشر محاولات أكبر
+  const c = core.chanceMultiples([19, 38, 57], 19);
+  assert.equal(c.k, 3);
+  assert.ok(Math.abs(c.pAtLeast - Math.pow(1 / 19, 3)) < 1e-12);
+  const c10 = core.chanceMultiples([19, 38, 57], 19, 10);
+  assert.ok(c10.adjusted > c.pAtLeast);
+  // لا نمط: صفر من أربعة يعني احتمال 1
+  assert.equal(core.chanceMultiples([1, 2, 3, 4], 7).pAtLeast, 1);
+  assert.equal(core.chanceMultiples([], 7), null);
+  // ذو الحدين: P(X>=1) من 2 باحتمال 0.5 = 0.75
+  assert.ok(Math.abs(core.binomialTail(2, 1, 0.5) - 0.75) < 1e-12);
+});
+
 test('surah and verse pickers: filter by number, name or verse text', () => {
   const ids = (list) => list.map(s => s.swarId);
   // بالرقم: المطابقة التامة أولاً، ثم ما يبدأ بالرقم، والأرقام العربية الهندية مقبولة

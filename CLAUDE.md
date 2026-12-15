@@ -17,6 +17,7 @@ Full handover guide (architecture, data, decisions, deploy, known issues): **[do
 
 ## Text rules (user-confirmed)
 - Study/calculation: `ayat28Text`, `text28`. Search without tashkil: `ayatOText`/`ayatSearch`, `otext`. With tashkil: `ayatNText`, `ntext`.
+- **Counting rule (user-confirmed 2026-12-15):** every count (letters, words, occurrences) uses the 28-letter text (`ayat28Text`/`text28`) only, whatever text the user searches or sees; a search in another text is mapped to its `text28` word positions before counting. Standalone hamza is never counted. Conjunction waw is a separate word by default; a later option lets the user count it attached (docs/ROADMAP.md, item 45).
 - 28-letter text: standalone hamza (ء) dropped; أإآ→ا, ة→ه, ؤ→و, ىئ→ي; conjunction waw is its own word. Do not "fix" these in the data.
 
 ## Style

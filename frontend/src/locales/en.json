@@ -407,5 +407,204 @@
   "swap_ranges_hint": "Put range A in place of B and the other way round, with their results",
   "axis_label": "Axis",
   "side_total": "Side total",
-  "surahs_count": "{{count}} surahs"
+  "surahs_count": "{{count}} surahs",
+  "menu_study_root": "Root study",
+  "menu_opposite_words": "Opposite words",
+  "menu_distribution": "Distribution across the Mushaf",
+  "menu_letter_heatmap": "Letter heatmap",
+  "menu_chance_test": "Chance test",
+  "menu_methodology": "Sources and method",
+  "examples": "Examples",
+  "count_rule_hint": "Counted on the Uthmani text reduced to 28 letters; standalone hamza is not counted, and the conjunction waw is a separate word.",
+  "study_root_desc": "Type a root (سمو, or س م و) or any word from it (سماء) to see its forms and their counts, its distribution over the surahs, and its first and last occurrence.",
+  "root_title": "Root: {{root}}",
+  "root_from_word": "Root understood from the word \"{{word}}\"",
+  "root_other_roots": "Other possible roots of the word: {{roots}}",
+  "root_total": "Occurrences",
+  "root_verses": "Verses",
+  "root_surahs": "Surahs",
+  "root_forms": "Forms",
+  "root_first": "First occurrence",
+  "root_last": "Last occurrence",
+  "root_forms_title": "Forms of the root by frequency",
+  "root_form_share": "Share of the root",
+  "root_by_surah": "Distribution of the root over the surahs",
+  "distribution_desc": "Choose a letter or type a word or root to see its distribution over the surahs or the thirty juz.",
+  "dist_type": "Distribute",
+  "dist_type_letter": "Letter",
+  "dist_type_word": "Word",
+  "dist_type_root": "Root",
+  "dist_unit": "Unit",
+  "dist_unit_surah": "Surahs",
+  "dist_unit_juz": "Juz",
+  "dist_title": "Distribution of \"{{what}}\" over {{unit}}",
+  "dist_total": "Total",
+  "dist_in_surahs": "Surahs with it",
+  "dist_in_juz": "Juz with it",
+  "dist_units_total": "All units",
+  "dist_top": "Most",
+  "dist_share": "Share of total",
+  "juz": "Juz",
+  "heatmap_desc": "Each cell is a letter's share of a surah's letters. The colour deepens as the share nears that letter's highest share in any surah. Click a letter to sort the surahs by it, and hover a cell for details.",
+  "heatmap_show": "Cells show",
+  "heatmap_show_share": "Share %",
+  "heatmap_show_count": "Count",
+  "heatmap_sorted_by": "Sorted by \"{{letter}}\"",
+  "heatmap_sort_hint": "Sort the surahs by the share of \"{{letter}}\"",
+  "heatmap_cell": "Surah {{surah}} · letter \"{{letter}}\": {{count}} times ({{share}}%)",
+  "heatmap_low": "Lower",
+  "heatmap_high": "Higher",
+  "opposite_desc": "Pairs of opposite words counted together. Add your own pairs (kept in your browser only) and choose how to count, since the result depends on it.",
+  "opposite_results": "{{n}} pairs",
+  "opposite_equal_n": "equal: {{n}}",
+  "opposite_diff": "Difference",
+  "opposite_equal": "Equal",
+  "opposite_no_root": "Root not found",
+  "opposite_note": "The ready-made pairs are common in numerical studies and are shown as the data counts them, without endorsing any circulated number. Differences between researchers usually come from the counting method (exact word, with affixes or by root) and the text used. Use the chance test to see whether an equality is really notable.",
+  "chance_desc": "Type numbers you found (counts of words, verses or letters) and a divisor (such as 19) to see how many are multiples of it and how likely that is by chance.",
+  "chance_values": "Numbers (separate with commas or spaces)",
+  "chance_divisor": "Divisor",
+  "chance_tries": "Patterns you tried",
+  "chance_tries_hint": "If you tried many divisors or measures before finding this pattern, enter how many: whoever tries enough finds patterns by chance, and the correction accounts for it.",
+  "chance_need_input": "Enter at least one number and a divisor of 2 or more.",
+  "chance_found": "{{k}} of {{m}} are multiples of {{d}}",
+  "chance_expected": "Expected by chance",
+  "chance_p": "Chance of this many or more",
+  "chance_adjusted": "After correcting for {{n}} tries",
+  "chance_one_in": "once in {{n}}",
+  "chance_verdict_strong": "Notable pattern: very unlikely by chance (under 1 in 1,000) even after correcting for tries.",
+  "chance_verdict_notable": "Worth a look: under 5% by chance, but not conclusive; check the counting method and the number of tries.",
+  "chance_verdict_chance": "Could happen by chance: 5% or more, so it is not evidence of an intended pattern.",
+  "chance_multiples_list": "Multiples: {{list}}",
+  "chance_how_title": "How is it calculated?",
+  "chance_how": [
+    "Any whole number is a multiple of the divisor by chance with probability 1 over the divisor: a multiple of 19 about once in 19.",
+    "The chance of a given number of values or more being multiples is computed with the binomial distribution, assuming the values are independent.",
+    "Correcting for tries: if many patterns were tried, the chance that one appears by chance is 1 − (1 − p) to the power of the number of tries. This is the most overlooked point in numerical studies.",
+    "The test is approximate: numbers in the Quran are not fully independent, and it does not replace checking the counting method and the source text."
+  ],
+  "method_intro": "How the numbers on this site are calculated, where the data comes from, and why they may differ from other researchers' numbers.",
+  "method_totals_note": "These totals are computed now from the data files, with the counting rule below.",
+  "method_texts_title": "The five verse texts",
+  "method_col_text": "Text",
+  "method_col_field": "Field",
+  "method_col_use": "Use",
+  "method_texts": [
+    {
+      "name": "Uthmani in 28 letters",
+      "field": "ayat28Text",
+      "use": "All counting, studies and calculations, exclusively."
+    },
+    {
+      "name": "Uthmani with tashkil",
+      "field": "ayatNText",
+      "use": "Showing verses and searching with tashkil."
+    },
+    {
+      "name": "Uthmani without tashkil",
+      "field": "ayatOText",
+      "use": "Searching without tashkil."
+    },
+    {
+      "name": "Standard spelling with tashkil",
+      "field": "ayatRead",
+      "use": "Searching in modern spelling and linking words to roots."
+    },
+    {
+      "name": "Standard spelling without tashkil",
+      "field": "ayatSearch",
+      "use": "The verse picker search and plain modern-spelling search."
+    }
+  ],
+  "method_sections": [
+    {
+      "key": "rule",
+      "title": "Counting rule",
+      "items": [
+        "Every count (letters, words, occurrences of a word, root or letter) uses the Uthmani text reduced to 28 letters only, whatever text you search or see.",
+        "A search in the standard-spelling or vowelled text is mapped to its word positions in the 28-letter text, then counted.",
+        "The standalone hamza (ء) is not counted as a letter.",
+        "The conjunction waw is a separate word. An option to count it attached to the next word will be added; the letter count does not change."
+      ]
+    },
+    {
+      "key": "letters",
+      "title": "The 28-letter rules",
+      "items": [
+        "أ إ آ ٱ are written ا, ة as ه, ى ئ as ي, ؤ as و, and the standalone hamza ء is dropped.",
+        "These are deliberate rules confirmed by the project owner, not data errors.",
+        "The 28 letters are in abjad order; their classes (solar/lunar, nurani, nature) come from the letters table in the data."
+      ]
+    },
+    {
+      "key": "roots",
+      "title": "Word roots",
+      "items": [
+        "Source: the \"Dictionary of Quran Words by Root\", Al-Mishkat Islamic Network (al-mishkat.com): about 19 thousand forms and 1,789 roots.",
+        "The dictionary uses modern spelling and the text uses Uthmani script, so each word was linked to its root by aligning each verse with its modern-spelling text, then by rules for script, hamza and waw.",
+        "Every word has a root except the disconnected letters and the conjunction waw. Some words have more than one possible root (مِن/مَن); the most frequent is chosen.",
+        "The dictionary has a few errors, kept as they are and corrected gradually."
+      ]
+    },
+    {
+      "key": "gaps",
+      "title": "Missing data",
+      "items": [
+        "The juz number is complete for every verse, but page and hizb numbers are incomplete in the current data, so no studies are built on them yet.",
+        "Reading used: Hafs from Asim, with the verse count in the data (6,236 verses)."
+      ]
+    },
+    {
+      "key": "diff",
+      "title": "Why do numbers differ between researchers?",
+      "items": [
+        "The text used: Uthmani or modern spelling, with or without tashkil.",
+        "Whether the hamza counts as a letter, the dagger alif, and the taa marbuta.",
+        "The conjunction waw and attached prepositions: a separate word or part of the word.",
+        "How a word is counted: the exact word, every word containing it, or every word of its root.",
+        "The reading and the verse-counting school (Kufan and others).",
+        "So always state the counting method with the number."
+      ]
+    },
+    {
+      "key": "cite",
+      "title": "How to cite",
+      "items": [
+        "Give the site name and link (quran.phsoft.me), the page the number came from, and the counting method you chose.",
+        "Example: \"The root سمو occurs 317 times (root study, counted on the 28-letter text), Numerical Studies in the Holy Quran site\"."
+      ]
+    }
+  ],
+  "info_study_root": "Type a root in any form (سمو, س م و, أمن) or any word from it (سماء, السماوات) to see: how many times the root occurs, its verses, surahs and forms, its first and last occurrence with both verses, a table of its forms by frequency with each form's share, and its distribution over the surahs as a chart and a table.\nCounted on the Uthmani text reduced to 28 letters. Roots come from the Dictionary of Quran Words by Root (Al-Mishkat Islamic Network).",
+  "info_opposite_words": "Pairs of opposite words (الدنيا and الآخرة, الليل and النهار…) counted together, with each word's count and the difference; equal pairs are highlighted.\nAdd your own pairs with the two fields at the top; they are kept in your browser only. Choose how to count: exact word, with affixes, or by root; the result depends on it.\nThe ready-made pairs are shown as the data counts them, without endorsing any circulated number. Use the chance test to see whether an equality is really notable.",
+  "info_distribution": "Choose what to distribute: a letter, a word (exact or with affixes) or a root, then the unit: the 114 surahs or the thirty juz.\nYou see the total, how many units contain it, the top units, a bar chart, and an exportable table of counts and shares.\nCounted on the Uthmani text reduced to 28 letters.\nWith affixes and by root, the forms that actually occur are shown: open any surah or juz row (or \"Expand all forms\") to see a sub-table of its forms and their counts, and hover a bar in the chart to see its forms, or click it to jump to its forms in the table below.\nIn \"Forms across the Mushaf\" each form is a button: click it to exclude it from the count when it matches the spelling or root but is not what you want; it leaves the total, chart and table and stays shown struck through so you can bring it back.\nClick any column header in the table to sort by it: Mushaf order, surah name alphabetically, count, share or number of forms; click again to reverse (ascending or descending).",
+  "info_letter_heatmap": "A table with the surahs as rows and the 28 letters as columns. Each cell is the letter's share of the surah's letters (or its count), coloured deeper as it nears that letter's highest share in any surah, so the surahs where a letter dominates stand out.\nClick a letter's column header to sort the surahs by its share; click again to go back. Hover a cell for the count and share.",
+  "info_chance_test": "If you found numbers that are multiples of something (such as 19), is that notable or could it happen by chance?\nEnter the numbers, the divisor and how many patterns you tried before finding this one. You see how many are multiples, the number expected by chance, the chance of this many or more, the chance after correcting for tries, and a three-level verdict.\nThe calculation uses the binomial distribution; it is approximate and does not replace checking the counting method.",
+  "info_methodology": "How the site calculates its numbers: the five verse texts and what each is used for, the counting rule, the 28-letter rules, the source of the roots and how they were linked, missing data, why numbers differ between researchers, and how to cite.\nThe totals at the top are computed now from the data files.",
+  "chance_example_note": "Example to try: 114 surahs and 6,236 verses with divisor 19. Replace them with your own numbers.",
+  "dist_forms": "Forms",
+  "dist_form": "Form",
+  "dist_forms_n": "{{n}} forms",
+  "dist_more_forms": "and {{n}} more in the table",
+  "dist_forms_all": "Forms across the Mushaf ({{n}})",
+  "dist_expand_all": "Expand all forms",
+  "dist_collapse_all": "Collapse all",
+  "dist_show_forms": "Show forms",
+  "dist_hide_forms": "Hide forms",
+  "dist_share_unit": "Share in the unit",
+  "dist_click_bar": "Click the bar to see its forms in the table",
+  "dist_hide_zero": "Hide rows with 0",
+  "dist_zero_rows": "{{n}} rows are 0",
+  "dist_forms_toggle_hint": "Click a form to exclude it from the count or bring it back",
+  "dist_include_all": "Include all forms",
+  "dist_form_exclude": "Exclude \"{{form}}\" from the count",
+  "dist_form_include": "Include \"{{form}}\" in the count",
+  "dist_excluded_note": "{{n}} forms ({{count}} occurrences) excluded from the total, chart and table.",
+  "sort_by": "Sort by {{col}} (click again to reverse)",
+  "menu_quran_letters": "Quran letters",
+  "letters_tab_count": "Letter counts",
+  "letters_tab_charts": "Charts",
+  "letters_tab_surahs": "Letters per surah",
+  "info_quran_letters": "One page for the 28 letters of the Quran, in three tabs:\n• Letter counts: how often each letter occurs in the whole Quran, with its classes (solar or lunar, nurani or not, and its nature) and a total per group; the table can be exported.\n• Charts: letters per surah, and the distribution of the 28 letters across the whole Quran.\n• Letters per surah: a table of the count of each letter in each surah; click a column header to sort, search for a surah by name, and export the table.\nCounted on the Uthmani text reduced to 28 letters; the standalone hamza is not counted.",
+  "dist_order": "No."
 }

@@ -8,7 +8,7 @@ import {useApiData} from '../hooks/useApiData.js';
 import {exportCsv} from '../tools/exportCsv.js';
 import LoadingState from './stats/LoadingState.jsx';
 
-export default function CharsPerChapter() {
+export default function CharsPerChapter({embedded = false}) {
   const {t} = useTranslation();
   const {data, loading, error} = useApiData('/api/stats/chapters');
   const [filter, setFilter] = useState('');
@@ -46,7 +46,7 @@ export default function CharsPerChapter() {
       <div className="tool-card">
         <div className="tool-row" style={{justifyContent: 'space-between'}}>
           <div>
-            <h2 className="tool-title">{t('menu_stats_chars_per_chapter')}</h2>
+            {!embedded && <h2 className="tool-title">{t('menu_stats_chars_per_chapter')}</h2>}
             <p className="tool-subtitle">{t('chars_per_chapter_desc')}</p>
           </div>
           <div className="tool-row">

@@ -15,3 +15,4 @@ export * from './quran-range.js';
 export * from './quran-search.js';
 export * from './quran-roots.js';
 export * from './quran-word-match.js';
+export * from './quran-studies.js';

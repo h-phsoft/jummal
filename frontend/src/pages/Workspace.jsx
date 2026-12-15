@@ -19,12 +19,16 @@ import SymmetricVerses from '../components/SymmetricVerses';
 import StudyCharacter from '../components/StudyCharacter';
 import StudyRange from '../components/StudyRange';
 import CompareRanges from '../components/CompareRanges';
-import CharsPerChapter from '../components/CharsPerChapter';
-import LetterStats from '../components/LetterStats';
-import QuranCharsChart from '../components/QuranCharsChart';
 import ChapterVersesChart from '../components/ChapterVersesChart';
 import LoadingState from '../components/stats/LoadingState.jsx';
 import PageInfo from '../components/PageInfo.jsx';
+import StudyRoot from '../components/StudyRoot.jsx';
+import Distribution from '../components/Distribution.jsx';
+import LetterHeatmap from '../components/LetterHeatmap.jsx';
+import OppositeWords from '../components/OppositeWords.jsx';
+import ChanceTest from '../components/ChanceTest.jsx';
+import Methodology from '../components/Methodology.jsx';
+import QuranLetters from '../components/QuranLetters.jsx';
 
 // المختبر الرياضي يُحمَّل عند فتحه فقط (فيه مكتبة mathjs)
 const MathLab = lazy(() => import('../components/MathLab'));
@@ -85,6 +89,12 @@ export default function Workspace() {
           <Route path="/surahs" element={<DashboardStats />} />
           <Route path="/symmetric-chapters" element={<SymmetricChapters />} />
           <Route path="/symmetric-words" element={<SymmetricWords />} />
+          <Route path="/study-root" element={<StudyRoot />} />
+          <Route path="/opposite-words" element={<OppositeWords />} />
+          <Route path="/distribution" element={<Distribution />} />
+          <Route path="/letter-heatmap" element={<LetterHeatmap />} />
+          <Route path="/chance-test" element={<ChanceTest />} />
+          <Route path="/methodology" element={<Methodology />} />
           <Route path="/study-chapter" element={<StudyChapter />} />
           <Route path="/study-verse" element={<StudyVerse />} />
           <Route path="/jummal" element={<JummalCalculator />} />
@@ -98,9 +108,10 @@ export default function Workspace() {
           <Route path="/study-range" element={<StudyRange />} />
           <Route path="/compare-ranges" element={<CompareRanges />} />
           <Route path="/math-lab" element={<Suspense fallback={<LoadingState />}><MathLab /></Suspense>} />
-          <Route path="/chars-per-chapter" element={<CharsPerChapter />} />
-          <Route path="/stats-chars" element={<LetterStats />} />
-          <Route path="/quran-chars" element={<QuranCharsChart />} />
+          {/* حروف القرآن: الصفحات الثلاث تبويبات، والروابط القديمة تُحوَّل إلى تبويبها */}
+          <Route path="/quran-chars" element={<QuranLetters />} />
+          <Route path="/stats-chars" element={<Navigate to="/workspace/quran-chars" replace />} />
+          <Route path="/chars-per-chapter" element={<Navigate to="/workspace/quran-chars?tab=surahs" replace />} />
           <Route path="/chapter-verses" element={<ChapterVersesChart />} />
           
           {/* أي مسار غير معروف يعود إلى مساحة العمل الفارغة */}

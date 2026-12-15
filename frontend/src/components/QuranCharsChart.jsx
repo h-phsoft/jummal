@@ -7,7 +7,7 @@ import {useApiData} from '../hooks/useApiData.js';
 import LoadingState from './stats/LoadingState.jsx';
 import LineByChapter from './stats/LineByChapter.jsx';
 
-export default function QuranCharsChart() {
+export default function QuranCharsChart({embedded = false}) {
   const {t} = useTranslation();
   const chapters = useApiData('/api/stats/chapters');
   const letters = useApiData('/api/stats/letters');
@@ -24,7 +24,7 @@ export default function QuranCharsChart() {
   return (
     <div className="tool-page">
       <div className="tool-card">
-        <h2 className="tool-title">{t('menu_stats_quran_chars')}</h2>
+        {!embedded && <h2 className="tool-title">{t('menu_stats_quran_chars')}</h2>}
         <p className="tool-subtitle">{t('quran_chars_desc', {total: total.toLocaleString('en-US')})}</p>
       </div>
       <div className="tool-card">

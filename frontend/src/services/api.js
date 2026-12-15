@@ -60,6 +60,38 @@ const routes = [
     });
   }],
   [/^\/api\/stats\/chapters$/, async () => loadChapterStats()],
+  // دراسات المرحلة الأولى (العدّ بنص الحروف 28 حصراً)
+  [/^\/api\/study\/root$/, async (m, q) => core.rootStudy(await loadAyat(), await loadWords(), await loadRootIndex(), q.get('q') || '')],
+  [/^\/api\/distribution$/, async (m, q) => {
+    const type = q.get('type') || 'word';
+    let exclude = [];
+    try {
+      exclude = JSON.parse(q.get('exclude') || '[]');
+    } catch (e) {
+      exclude = [];
+    }
+    const counter = core.makeCounter(type, q.get('q') || '', {
+      match: q.get('match') || 'whole',
+      rootIndex: type === 'root' ? await loadRootIndex() : null,
+      exclude: exclude
+    });
+    const result = core.countPerUnit(await loadAyat(), q.get('unit') === 'juz' ? 'juz' : 'surah', counter);
+    if (type === 'root') {
+      result.roots = core.resolveRoots(await loadRootIndex(), q.get('q') || '').roots;
+    }
+    return result;
+  }],
+  [/^\/api\/stats\/letter-matrix$/, async () => core.letterSurahMatrix((await loadChapterStats()).rows)],
+  [/^\/api\/pairs$/, async (m, q) => {
+    const match = q.get('match') || 'whole';
+    let pairs = [];
+    try {
+      pairs = JSON.parse(q.get('pairs') || '[]');
+    } catch (e) {
+      pairs = [];
+    }
+    return core.countPairs(await loadAyat(), pairs, match, match === 'root' ? await loadRootIndex() : null);
+  }],
   [/^\/api\/letters$/, async () => loadLetters()],
   [/^\/api\/stats\/letters$/, async () => loadLetterStats()],
   [/^\/api\/analysis\/letter$/, async (m, q) => core.studyLetter(await loadSwar(), await loadAyat(), q.get('char') || '', await loadLetters())],

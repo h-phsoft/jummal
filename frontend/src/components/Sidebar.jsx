@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ChevronLeft, ChevronRight, ChevronDown, LayoutDashboard, Search,
-  BarChart2, Type, Hash, GitCommit, BookOpen, Wrench, PieChart,
-  Calculator, Table2, Grid3x3, Sigma, Layers, TextSelect, Scale, FlaskConical
+  Type, Hash, GitCommit, BookOpen, Wrench, PieChart,
+  Calculator, Table2, Grid3x3, Sigma, Layers, TextSelect, Scale, FlaskConical,
+  GitBranch, ArrowLeftRight, BarChart3, LayoutGrid, Dices, BookMarked
 } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 
@@ -27,12 +28,14 @@ export default function Sidebar({ isOpen, setIsOpen, overlay, onNavigate }) {
         { name: t('menu_study_chapter'), icon: <Search size={18} />, path: '/workspace/study-chapter' },
         { name: t('menu_study_verse'), icon: <Search size={18} />, path: '/workspace/study-verse' },
         { name: t('menu_study_char'), icon: <Type size={18} />, path: '/workspace/study-char' },
+        { name: t('menu_study_root'), icon: <GitBranch size={18} />, path: '/workspace/study-root' },
         { name: t('menu_study_range'), icon: <TextSelect size={18} />, path: '/workspace/study-range' },
         { name: t('menu_compare_ranges'), icon: <Scale size={18} />, path: '/workspace/compare-ranges' },
         { name: t('menu_math_lab'), icon: <FlaskConical size={18} />, path: '/workspace/math-lab' },
         { name: t('menu_symmetric_chapters'), icon: <GitCommit size={18} />, path: '/workspace/symmetric-chapters' },
         { name: t('menu_symmetric_verses'), icon: <GitCommit size={18} />, path: '/workspace/symmetric-verses' },
         { name: t('menu_symmetric_words'), icon: <GitCommit size={18} />, path: '/workspace/symmetric-words' },
+        { name: t('menu_opposite_words'), icon: <ArrowLeftRight size={18} />, path: '/workspace/opposite-words' },
       ]
     },
     {
@@ -54,10 +57,12 @@ export default function Sidebar({ isOpen, setIsOpen, overlay, onNavigate }) {
       icon: <PieChart size={18} />,
       items: [
         { name: t('menu_stats_chapters'), icon: <Hash size={18} />, path: '/workspace/surahs' },
-        { name: t('menu_stats_chars_per_chapter'), icon: <BarChart2 size={18} />, path: '/workspace/chars-per-chapter' },
-        { name: t('menu_stats_chars'), icon: <Hash size={18} />, path: '/workspace/stats-chars' },
-        { name: t('menu_stats_quran_chars'), icon: <Type size={18} />, path: '/workspace/quran-chars' },
+        { name: t('menu_quran_letters'), icon: <Type size={18} />, path: '/workspace/quran-chars' },
         { name: t('menu_stats_chapter_verses'), icon: <LayoutDashboard size={18} />, path: '/workspace/chapter-verses' },
+        { name: t('menu_distribution'), icon: <BarChart3 size={18} />, path: '/workspace/distribution' },
+        { name: t('menu_letter_heatmap'), icon: <LayoutGrid size={18} />, path: '/workspace/letter-heatmap' },
+        { name: t('menu_chance_test'), icon: <Dices size={18} />, path: '/workspace/chance-test' },
+        { name: t('menu_methodology'), icon: <BookMarked size={18} />, path: '/workspace/methodology' },
       ]
     }
   ];
