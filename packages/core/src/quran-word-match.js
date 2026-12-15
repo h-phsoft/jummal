@@ -64,9 +64,10 @@ export function buildAlignIndex(alignRows) {
   return new Map(alignRows.map(row => [row.id, row]));
 }
 
-// specs: [{query, text, match}, {query, text, match}]
+// specs: [{query, text, match, exclude}, ...]، و exclude صيغ بنص الحروف 28 يستبعدها المستخدم من العدّ والتظليل
 // options: {rootIndex} لوضع الجذر، {alignIndex} للنص الإملائي
-// يرجع {Data, Counts, Roots}، و Roots[i] جذور الكلمة i في وضع الجذر أو null
+// يرجع {Data, Counts, Roots, Forms}: Roots[i] جذور الكلمة i في وضع الجذر أو null،
+// و Forms[i] كل صيغ الكلمة i بنص الحروف 28 [{form, count, excluded}] مرتبة بالتكرار (المستبعدة معلَّمة وغير معدودة)
 export function matchTwoWords(ayat, specs, options = {}) {
   const prepared = specs.map(spec => {
     const match = MATCH_MODES.includes(spec.match) ? spec.match : 'contains';
@@ -76,7 +77,7 @@ export function matchTwoWords(ayat, specs, options = {}) {
       }
       const roots = resolveRoots(options.rootIndex, spec.query).roots;
       const set = new Set(roots);
-      return {text: 't28', roots: roots, test: (w) => set.has(rootOfWord(options.rootIndex, w))};
+      return {text: 't28', roots: roots, test: (w) => set.has(rootOfWord(options.rootIndex, w)), exclude: new Set(spec.exclude || [])};
     }
     const text = MATCH_TEXTS.includes(spec.text) ? spec.text : 'o';
     if (ALIGN[text] && !options.alignIndex) {
@@ -85,8 +86,9 @@ export function matchTwoWords(ayat, specs, options = {}) {
     const q = queryForText(spec.query, text);
     const same = VOWELED.has(text) ? canonicalMarks : (w) => w;
     const test = !q ? () => false : (match === 'whole' ? (w) => same(w) === q : (w) => same(w).includes(q));
-    return {text: text, roots: null, test: test};
+    return {text: text, roots: null, test: test, exclude: new Set(spec.exclude || [])};
   });
+  const formMaps = prepared.map(() => new Map());
 
   const results = [];
   const totals = [0, 0, 0];
@@ -94,6 +96,7 @@ export function matchTwoWords(ayat, specs, options = {}) {
 
   ayat.forEach(ayah => {
     const display = split(ayah.ayatNText);
+    const t28 = split(ayah.ayat28Text);
     const marks = new Array(display.length).fill(0);
     // قاعدة العدّ: العدد هو مواضع الكلمات المطابقة في نص الحروف 28 (المتميزة)، أياً كان النص الذي بُحث فيه.
     // نصوص العثماني متقابلة كلمة بكلمة، والإملائي يُقابَل بخريطة qAlignData
@@ -108,10 +111,19 @@ export function matchTwoWords(ayat, specs, options = {}) {
         const at = map ? map[j] : j;
         if (at !== undefined && at >= 0 && at < marks.length) {
           positions.add(at);
+        }
+      });
+      // الصيغة هي كلمة نص الحروف 28 في الموضع، والمستبعدة لا تُعدّ ولا تُظلَّل
+      let counted = 0;
+      positions.forEach(at => {
+        const form = t28[at] || '';
+        formMaps[k].set(form, (formMaps[k].get(form) || 0) + 1);
+        if (!p.exclude.has(form)) {
+          counted++;
           marks[at] |= (k + 1);
         }
       });
-      return positions.size;
+      return counted;
     });
     if (counts[0] > 0 || counts[1] > 0) {
       const both = counts[0] > 0 && counts[1] > 0 ? 1 : 0;
@@ -132,6 +144,9 @@ export function matchTwoWords(ayat, specs, options = {}) {
     }
   });
 
-  return {Data: results, Counts: totals, Roots: prepared.map(p => p.roots)};
+  const forms = formMaps.map((m, k) => [...m.entries()]
+    .map(([form, count]) => ({form: form, count: count, excluded: prepared[k].exclude.has(form)}))
+    .sort((x, y) => (y.count - x.count) || x.form.localeCompare(y.form, 'ar')));
+  return {Data: results, Counts: totals, Roots: prepared.map(p => p.roots), Forms: forms};
 }
 

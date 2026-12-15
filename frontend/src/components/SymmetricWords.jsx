@@ -4,7 +4,8 @@
 // وطريقة مطابقتها (مع اللواصق، الكلمة نفسها، بالجذر)، فقد تكون الأولى جذراً والثانية كلمة كاملة
 // وتُظلَّل الكلمات المطابقة في نص الآية: الأولى بلون والثانية بلون، وما يطابقهما معاً بلون ثالث
 // =====================================================
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { apiGet } from '../services/api.js';
@@ -101,14 +102,11 @@ export default function SymmetricWords() {
 
   const canSearch = word1.query.trim() && word2.query.trim() && !analyzing;
 
-  const handleAnalyze = async () => {
-    if (!canSearch) {
-      return;
-    }
-    const specs = [word1, word2].map(w => ({ ...w, query: w.query.trim() }));
+  // البحث: specs الكلمتان بإعداداتهما، و exclude صيغ مستبعدة لكل كلمة (بحث جديد يبدأ بكل الصيغ)
+  const runSearch = async (specs) => {
     const params = specs.map((w, i) => {
       const k = i + 1;
-      return `word${k}=${encodeURIComponent(w.query)}&t${k}=${w.text}&m${k}=${w.match}`;
+      return `word${k}=${encodeURIComponent(w.query)}&t${k}=${w.text}&m${k}=${w.match}&x${k}=${encodeURIComponent(JSON.stringify(w.exclude || []))}`;
     }).join('&');
     setAnalyzing(true);
     try {
@@ -119,6 +117,52 @@ export default function SymmetricWords() {
     }
     setAnalyzing(false);
   };
+
+  // فتح زوج من «الكلمات المتقابلة»: ?w1=&w2=&m=&x1=&x2= (الطريقة نفسها للكلمتين، والنص العثماني دون تشكيل)
+  const [params] = useSearchParams();
+  useEffect(() => {
+    const w1 = (params.get('w1') || '').trim();
+    const w2 = (params.get('w2') || '').trim();
+    if (!w1 || !w2) {
+      return;
+    }
+    const m = ['whole', 'contains', 'root'].includes(params.get('m')) ? params.get('m') : 'contains';
+    const list = (v) => {
+      try {
+        const x = JSON.parse(v || '[]');
+        return Array.isArray(x) ? x : [];
+      } catch (e) {
+        return [];
+      }
+    };
+    const specs = [
+      { query: w1, text: 'o', match: m, exclude: list(params.get('x1')) },
+      { query: w2, text: 'o', match: m, exclude: list(params.get('x2')) }
+    ];
+    setWord1({ query: w1, text: 'o', match: m });
+    setWord2({ query: w2, text: 'o', match: m });
+    runSearch(specs);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
+
+  const handleAnalyze = () => {
+    if (!canSearch) {
+      return;
+    }
+    runSearch([word1, word2].map(w => ({ ...w, query: w.query.trim(), exclude: [] })));
+  };
+
+  // تفعيل صيغة أو استبعادها من العدّ والتظليل، ثم إعادة البحث بالإعدادات نفسها
+  const toggleForm = (index, form) => {
+    runSearch(searched.map((w, i) => {
+      if (i !== index) {
+        return w;
+      }
+      const ex = w.exclude || [];
+      return { ...w, exclude: ex.includes(form) ? ex.filter(f => f !== form) : [...ex, form] };
+    }));
+  };
+  const includeAll = (index) => runSearch(searched.map((w, i) => (i === index ? { ...w, exclude: [] } : w)));
 
   // في وضع الجذر: الجذر الذي فُهم من الكلمة، أو تنبيه إن لم يُعرف
   const rootLine = (word, roots) => (roots.length
@@ -148,6 +192,34 @@ export default function SymmetricWords() {
             <span><mark className="word-hl word-hl-2">{searched[1].query}</mark> {t(`sw_match_${searched[1].match}`)}{searched[1].match !== 'root' ? ` · ${t(`sw_text_${searched[1].text}`)}` : ''}</span>
             <span><mark className="word-hl word-hl-3">{t('sw_both_in_word')}</mark></span>
           </div>
+
+          {result.Forms && result.Forms.some(f => f.length > 0) && (
+            <div className="sw-forms">
+              {result.Forms.map((forms, i) => forms.length > 0 && (
+                <div key={i} className={`sw-forms-word sw-forms-${i + 1}`}>
+                  <div className="dist-forms-head">
+                    <mark className={`word-hl word-hl-${i + 1}`}>{searched[i].query}</mark>
+                    <strong>{t('sw_forms_n', { n: forms.length })}</strong>
+                    {(searched[i].exclude || []).length > 0 && (
+                      <button type="button" className="btn btn-secondary btn-sm" disabled={analyzing} onClick={() => includeAll(i)}>{t('dist_include_all')}</button>
+                    )}
+                  </div>
+                  <div className="dist-chips">
+                    {forms.map(f => (
+                      <button key={f.form} type="button" disabled={analyzing}
+                        className={`dist-chip ${f.excluded ? 'is-off' : ''}`}
+                        aria-pressed={!f.excluded}
+                        title={t(f.excluded ? 'dist_form_include' : 'dist_form_exclude', { form: f.form })}
+                        onClick={() => toggleForm(i, f.form)}>
+                        {f.form} <span>{f.count}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <p className="tool-hint" style={{ margin: 0 }}>{t('sw_forms_hint')}</p>
+            </div>
+          )}
 
           {usedRoots && (
             <div className="sw-roots">

@@ -1,10 +1,13 @@
 // =====================================================
 // الكلمات المتقابلة (المقترح 12): أزواج جاهزة يضيف إليها المستخدم (تُحفظ في متصفحه وحده)،
 // تُعدّ بالكلمة نفسها أو مع اللواصق أو بالجذر، بنص الحروف 28 (countPairs في @jummal/core)
+// مع اللواصق وبالجذر: صيغ كل كلمة تُفتح تحت الزوج ويُستبعد غير المقصود منها،
+// وزر «التفاصيل» يفتح الزوج في «اقتران كلمتين» بالطريقة والاستبعاد نفسيهما
 // =====================================================
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Plus, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronDown, ExternalLink, Loader2, Plus, X } from 'lucide-react';
 import { apiGet } from '../services/api.js';
 import { useStoredList } from '../hooks/useStoredList.js';
 import { exportCsv } from '../tools/exportCsv.js';
@@ -25,13 +28,19 @@ export default function OppositeWords() {
   const [b, setB] = useState('');
   const [results, setResults] = useState(null);
   const [busy, setBusy] = useState(false);
+  // صيغ مستبعدة لكل زوج (بالمفتاح «أ|ب»): {a: [...], b: [...]}، وتُصفَّر عند تغيير طريقة العدّ
+  const [excl, setExcl] = useState({});
+  const [openPair, setOpenPair] = useState(null);
 
   const pairs = [...custom.items, ...PRESETS];
+  const keyOf = (x, y) => `${x}|${y}`;
+  const exOf = (x, y) => excl[keyOf(x, y)] || { a: [], b: [] };
 
   useEffect(() => {
     let cancelled = false;
     setBusy(true);
-    apiGet(`/api/pairs?match=${match}&pairs=${encodeURIComponent(JSON.stringify(pairs))}`).then(r => {
+    const withEx = pairs.map(([x, y]) => [x, y, exOf(x, y).a, exOf(x, y).b]);
+    apiGet(`/api/pairs?match=${match}&pairs=${encodeURIComponent(JSON.stringify(withEx))}`).then(r => {
       if (!cancelled) {
         setResults(r);
         setBusy(false);
@@ -41,7 +50,27 @@ export default function OppositeWords() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [match, custom.items]);
+  }, [match, custom.items, excl]);
+
+  const changeMatch = (m) => {
+    setMatch(m);
+    setExcl({});
+    setOpenPair(null);
+  };
+
+  const toggleForm = (r, side, form) => {
+    const k = keyOf(r.a, r.b);
+    const cur = exOf(r.a, r.b);
+    const list = cur[side].includes(form) ? cur[side].filter(f => f !== form) : [...cur[side], form];
+    setExcl({ ...excl, [k]: { ...cur, [side]: list } });
+  };
+
+  // رابط الزوج في «اقتران كلمتين»: الكلمتان والطريقة والصيغ المستبعدة
+  const detailsLink = (r) => {
+    const ex = exOf(r.a, r.b);
+    const q = new URLSearchParams({ w1: r.a, w2: r.b, m: match, x1: JSON.stringify(ex.a), x2: JSON.stringify(ex.b) });
+    return `/workspace/symmetric-words?${q.toString()}`;
+  };
 
   const addPair = () => {
     const x = a.trim();
@@ -65,7 +94,7 @@ export default function OppositeWords() {
           <span className="view-switch-label">{t('sw_mode')}</span>
           {MATCHES.map(m => (
             <button key={m} type="button" role="radio" aria-checked={match === m}
-              className={`view-switch-btn ${match === m ? 'is-active' : ''}`} onClick={() => setMatch(m)}>
+              className={`view-switch-btn ${match === m ? 'is-active' : ''}`} onClick={() => changeMatch(m)}>
               {t(`sw_match_${m}`)}
             </button>
           ))}
@@ -94,10 +123,10 @@ export default function OppositeWords() {
             </button>
           )}
         </div>
-        {busy || !results ? (
+        {!results ? (
           <div style={{ textAlign: 'center', padding: '1rem' }}><Loader2 className="animate-spin" size={24} /></div>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap" style={{ opacity: busy ? 0.6 : 1 }}>
             <table className="data-table opposite-table">
               <thead>
                 <tr><th>{t('Word 1')}</th><th>{t('range_count')}</th><th>{t('Word 2')}</th><th>{t('range_count')}</th><th>{t('opposite_diff')}</th><th></th></tr>
@@ -105,8 +134,14 @@ export default function OppositeWords() {
               <tbody>
                 {results.map((r, i) => {
                   const isCustom = i < custom.items.length;
+                  const k = keyOf(r.a, r.b);
+                  const hasForms = !!(r.formsA || r.formsB);
+                  const isOpen = openPair === k;
+                  const ex = exOf(r.a, r.b);
+                  const exN = ex.a.length + ex.b.length;
                   return (
-                    <tr key={`${r.a}|${r.b}|${i}`} className={r.equal ? 'opposite-equal' : ''}>
+                    <React.Fragment key={`${k}|${i}`}>
+                    <tr className={r.equal ? 'opposite-equal' : ''}>
                       <td>
                         <strong>{r.a}</strong>
                         {r.rootsA && <div className="tool-hint">{r.rootsA.length ? t('sw_root_of', { roots: r.rootsA.join('، ') }) : t('opposite_no_root')}</div>}
@@ -119,13 +154,52 @@ export default function OppositeWords() {
                       <td>{r.countB.toLocaleString('en-US')}</td>
                       <td>{r.equal ? <span className="badge success">{t('opposite_equal')}</span> : (r.diff > 0 ? `+${r.diff}` : r.diff)}</td>
                       <td>
-                        {isCustom && (
-                          <button type="button" className="btn btn-danger btn-sm" title={t('delete')} aria-label={t('delete')} onClick={() => custom.remove(i)}>
-                            <X size={14} />
-                          </button>
-                        )}
+                        <div className="opposite-actions">
+                          {hasForms && (
+                            <button type="button" className={`btn btn-secondary btn-sm opposite-forms-btn ${isOpen ? 'is-open' : ''}`}
+                              aria-expanded={isOpen} onClick={() => setOpenPair(isOpen ? null : k)} title={t('opposite_forms_hint')}>
+                              {t('dist_forms')}{exN > 0 ? ` (−${exN})` : ''} <ChevronDown size={14} />
+                            </button>
+                          )}
+                          <Link className="btn btn-secondary btn-sm" to={detailsLink(r)} title={t('opposite_details_hint')}>
+                            {t('opposite_details')} <ExternalLink size={13} />
+                          </Link>
+                          {isCustom && (
+                            <button type="button" className="btn btn-danger btn-sm" title={t('delete')} aria-label={t('delete')} onClick={() => custom.remove(i)}>
+                              <X size={14} />
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
+                    {hasForms && isOpen && (
+                      <tr className="opposite-forms-row">
+                        <td colSpan={6}>
+                          {[['a', r.a, r.formsA], ['b', r.b, r.formsB]].map(([side, word, forms]) => forms && (
+                            <div key={side} className={`sw-forms-word sw-forms-${side === 'a' ? 1 : 2}`}>
+                              <div className="dist-forms-head">
+                                <strong>{word}</strong>
+                                <span className="tool-hint">{t('sw_forms_n', { n: forms.length })}</span>
+                              </div>
+                              {forms.length === 0 ? <span className="tool-hint">{t('no_results')}</span> : (
+                                <div className="dist-chips">
+                                  {forms.map(f => (
+                                    <button key={f.form} type="button" disabled={busy}
+                                      className={`dist-chip ${f.excluded ? 'is-off' : ''}`} aria-pressed={!f.excluded}
+                                      title={t(f.excluded ? 'dist_form_include' : 'dist_form_exclude', { form: f.form })}
+                                      onClick={() => toggleForm(r, side, f.form)}>
+                                      {f.form} <span>{f.count}</span>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                          <p className="tool-hint" style={{ margin: '0.4rem 0 0' }}>{t('sw_forms_hint')}</p>
+                        </td>
+                      </tr>
+                    )}
+                    </React.Fragment>
                   );
                 })}
               </tbody>

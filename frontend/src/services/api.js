@@ -47,10 +47,19 @@ const routes = [
   [/^\/api\/analysis\/symmetric-words$/, async (m, q) => {
     const legacyText = q.get('tashkil') === 'true' ? 'n' : 'o';
     const legacyMatch = q.get('match') || (q.get('whole') === 'true' ? 'whole' : 'contains');
+    const parseList = (v) => {
+      try {
+        const list = JSON.parse(v || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    };
     const specs = [1, 2].map(k => ({
       query: q.get(`word${k}`) || '',
       text: q.get(`t${k}`) || legacyText,
-      match: q.get(`m${k}`) || legacyMatch
+      match: q.get(`m${k}`) || legacyMatch,
+      exclude: parseList(q.get(`x${k}`))
     }));
     const needRoots = specs.some(s => s.match === 'root');
     const needAlign = specs.some(s => s.match !== 'root' && (s.text === 'rn' || s.text === 'ro'));

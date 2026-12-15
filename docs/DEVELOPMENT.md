@@ -155,7 +155,7 @@ tools/                ← package-cpanel.mjs (حزمة النشر)
 
 **حدّ معروف:** نص الحروف الـ 28 يحذف الهمزة المفردة، فقد تتفق كلمتان مختلفتا الجذر في `text28`، ويأخذ الجذرَ الأكثرُ وروداً منهما. وفي المعجم أخطاء قليلة نُقلت كما هي (مثل «سَمِّ» في «سَمِّ الْخِيَاطِ» تحت «سمو»).
 
-**في الواجهة:** `buildRootIndex(words, roots)` و`resolveRoots(index, نص)` و`rootOfWord(index, text28)` في `packages/core/src/quran-roots.js`. `resolveRoots` تقبل الجذر بأي صورة (سمو، س م و، أمن لـ ءمن)، أو كلمة منه بالإملاء أو بالرسم (سماء، السماوات). و`symmetricWords(..., 'root', index)` في «تطابق الكلمات» تطابق كل كلمة جذرها من جذور ما كُتب، وتعيد `Roots`. والمصدر مذكور في الصفحة.
+**في الواجهة:** `buildRootIndex(words, roots)` و`resolveRoots(index, نص)` و`rootOfWord(index, text28)` في `packages/core/src/quran-roots.js`. `resolveRoots` تقبل الجذر بأي صورة (سمو، س م و، أمن لـ ءمن)، أو كلمة منه بالإملاء أو بالرسم (سماء، السماوات). و`symmetricWords(..., 'root', index)` في «اقتران كلمتين» تطابق كل كلمة جذرها من جذور ما كُتب، وتعيد `Roots`. والمصدر مذكور في الصفحة.
 
 **ملاحظة على البيانات:** الربط كشف كلمات بواو أصلية فُصلت في `ayat28Text` كأنها واو عطف (مثل «و جَدْنَا»، «و ضَعَتْهَا»)، وقائمتها في `report/waw-fixed.txt`. لم يُعدَّل النص التزاماً بقاعدة عدم تعديل البيانات؛ يقرر صاحب المشروع.
 
@@ -171,7 +171,7 @@ tools/                ← package-cpanel.mjs (حزمة النشر)
 - `tools/align/build-align.mjs`: يولّد `data/qalign-data.js`، ويكتب الإحصاء في `tools/align/report.json`. النتيجة: كل الكلمات الإملائية مقابَلة (78,196 في `ayatRead` و77,796 في `ayatSearch`)، و44 مقابلة تقريبية في كل نص، وكلها سليمة (را = رأى، و يادم = ويا آدم).
 - **التحذير:** `parseDataFile` يبدأ من أول قوس `[` في الملف، فلا تُكتب أقواس مربعة في تعليقات رؤوس ملفات البيانات.
 
-**تطابق الكلمات (`packages/core/src/quran-word-match.js`):** `matchTwoWords(ayat, [spec1, spec2], {rootIndex, alignIndex})`. لكل كلمة `{query, text, match}`:
+**اقتران كلمتين (كانت «تطابق الكلمات»؛ `packages/core/src/quran-word-match.js`):** `matchTwoWords(ayat, [spec1, spec2], {rootIndex, alignIndex})`. لكل كلمة `{query, text, match}`:
 - `text`: `n` عثماني بالتشكيل، `o` عثماني دونه، `rn` إملائي بالتشكيل، `ro` إملائي دونه، `t28` العثماني بالحروف الـ 28.
 - `match`: `contains`، `whole`، `root`.
 
@@ -277,7 +277,7 @@ tools/                ← package-cpanel.mjs (حزمة النشر)
 | `number-study` | tools/NumberStudy | أدوات الجمّل |
 | `symmetric-chapters` | SymmetricChapters (محور السور: اختيار السورة المحور ثم عرض جدولي أو رسومي؛ الرسومي هو SymmetryCircle مع خيارات الرسم) | الدراسات |
 | `symmetric-verses` | SymmetricVerses | الدراسات |
-| `symmetric-words` | SymmetricWords | الدراسات |
+| `symmetric-words` | SymmetricWords (اقتران كلمتين: صيغ كل كلمة قابلة للاستبعاد، وتفتح زوجاً من الرابط `?w1&w2&m&x1&x2`) | الدراسات |
 | `study-chapter` | StudyChapter | الدراسات |
 | `study-verse` | StudyVerse | الدراسات |
 | `study-char` | StudyCharacter | الدراسات |

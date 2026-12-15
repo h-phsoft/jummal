@@ -199,18 +199,44 @@ export function letterSurahMatrix(chapterRows) {
 }
 
 // ---------- الكلمات المتقابلة (12) ----------
-// pairs: [[كلمة أ، كلمة ب], ...]، match: whole | contains | root
+// pairs: [[كلمة أ، كلمة ب، مستبعدات أ، مستبعدات ب], ...] (المستبعدات اختيارية: صيغ بنص الحروف 28)
+// match: whole | contains | root. مع اللواصق وبالجذر يُرجع formsA و formsB: كل الصيغ [{form, count, excluded}]
 export function countPairs(ayat, pairs, match, rootIndex) {
-  const total = (query) => {
-    const counter = match === 'root' ? rootCounter(rootIndex, query) : wordCounter(query, match);
-    return ayat.reduce((s, a) => s + counter(a), 0);
+  const tally = (query, exclude) => {
+    const counter = match === 'root'
+      ? rootCounter(rootIndex, query, exclude)
+      : wordCounter(query, match, exclude);
+    let count = 0;
+    const forms = new Map();
+    ayat.forEach(a => {
+      count += counter(a);
+      if (typeof counter.allForms === 'function') {
+        counter.allForms(a).forEach(f => forms.set(f, (forms.get(f) || 0) + 1));
+      }
+    });
+    const ex = counter.excluded || new Set();
+    const list = typeof counter.allForms === 'function'
+      ? sortForms(forms).map(f => ({...f, excluded: ex.has(f.form)}))
+      : null;
+    return {count: count, forms: list};
   };
-  return pairs.map(([a, b]) => {
-    const countA = total(a);
-    const countB = total(b);
+  return pairs.map(([a, b, exA, exB]) => {
+    const A = tally(a, exA);
+    const B = tally(b, exB);
     const rootsA = match === 'root' ? resolveRoots(rootIndex, a).roots : null;
     const rootsB = match === 'root' ? resolveRoots(rootIndex, b).roots : null;
-    return {a: a, b: b, countA: countA, countB: countB, equal: countA === countB && countA > 0, diff: countA - countB, rootsA: rootsA, rootsB: rootsB};
+    return {
+      a: a,
+      b: b,
+      countA: A.count,
+      countB: B.count,
+      equal: A.count === B.count && A.count > 0,
+      diff: A.count - B.count,
+      rootsA: rootsA,
+      rootsB: rootsB,
+      formsA: A.forms,
+      formsB: B.forms
+    };
   });
 }
 

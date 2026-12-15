@@ -514,6 +514,17 @@ test('word matching: each word with its own text and match mode', () => {
   // بالتشكيل: يُطابق ما كُتب بتشكيله
   const n = core.matchTwoWords(ayat, [{query: 'الرَّحْمَنِ', text: 'n', match: 'whole'}, {query: ''}], opts);
   assert.ok(n.Counts[0] > 0);
+  // صيغ كل كلمة بنص الحروف 28، ومجموعها = العدد، واستبعاد صيغة يُنقصه بعددها ويزيل تظليلها
+  const kt = core.matchTwoWords(ayat, [{query: 'كتب', text: 'o', match: 'contains'}, {query: 'سمو', match: 'root'}], opts);
+  assert.equal(kt.Forms[0].reduce((s, f) => s + f.count, 0), kt.Counts[0]);
+  assert.equal(kt.Forms[1].reduce((s, f) => s + f.count, 0), kt.Counts[1]);
+  assert.ok(kt.Forms[1].some(f => f.form === 'السموت'));
+  const katabna = kt.Forms[0].find(f => f.form === 'كتبنا').count;
+  const kx = core.matchTwoWords(ayat, [{query: 'كتب', text: 'o', match: 'contains', exclude: ['كتبنا']}, {query: 'سمو', match: 'root'}], opts);
+  assert.equal(kx.Counts[0], kt.Counts[0] - katabna);
+  assert.ok(kx.Forms[0].find(f => f.form === 'كتبنا').excluded);
+  assert.equal(kx.Forms[0].length, kt.Forms[0].length);
+  assert.ok(!kx.Data.some(d => d.Words.some(w => (w.m & 1) && core.normalizeArabicSearch(w.text) === 'كتبنا')));
   // symmetricWords القديمة تساوي الجديدة بالنص العثماني
   assert.deepEqual(core.symmetricWords(ayat, 'الله', 'الرحمن', false, 'contains').Counts,
     core.matchTwoWords(ayat, [{query: 'الله', text: 'o'}, {query: 'الرحمن', text: 'o'}], opts).Counts);
@@ -620,6 +631,16 @@ test('phase 1 studies: root study, distribution, letter matrix, pairs, chance', 
   assert.deepEqual(byRoot.rootsA, ['سمو']);
   assert.equal(byRoot.countA, sama.total);
 
+  // الأزواج مع اللواصق: الصيغ مجموعها = العدد، والاستبعاد يُنقصه
+  const [kp] = core.countPairs(ayat, [['كتب', 'سمو']], 'contains', rootIndex);
+  assert.equal(kp.formsA.reduce((s, f) => s + f.count, 0), kp.countA);
+  const kat = kp.formsA.find(f => f.form === 'كتبنا').count;
+  const [kpx] = core.countPairs(ayat, [['كتب', 'سمو', ['كتبنا'], []]], 'contains', rootIndex);
+  assert.equal(kpx.countA, kp.countA - kat);
+  assert.ok(kpx.formsA.find(f => f.form === 'كتبنا').excluded);
+  assert.equal(core.countPairs(ayat, [['الليل', 'النهار']], 'whole', rootIndex)[0].formsA, null);
+  const [rp] = core.countPairs(ayat, [['سماء', 'أرض', ['السموت'], []]], 'root', rootIndex);
+  assert.equal(rp.countA, sama.total - sama.forms.find(f => f.text28 === 'السموت').count);
   // اختبار الصدفة: 3 من 3 مضاعفات 19 = (1/19)^3، والتصحيح بعشر محاولات أكبر
   const c = core.chanceMultiples([19, 38, 57], 19);
   assert.equal(c.k, 3);
